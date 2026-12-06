@@ -11,6 +11,7 @@ included with every order.
   returns a short self-description for people and agents.
 - **Agent index:** [https://tap.giving/llms.txt](https://tap.giving/llms.txt),
   the site's llms.txt, names this server and links back to this repo.
+- **Chrome extension:** [Tap.Giving NFC Tap Disc Links](https://chromewebstore.google.com/detail/tapgiving-nfc-tap-disc-li/hefhnjcipcjbpbafjmnpnecdjnjoieii), the free companion extension that repoints a tap disc's destination from the page you are already on.
 - **Spec:** the published design and tool contracts live in
   [docs/spec.md](docs/spec.md). The server is built and accepted:
   every acceptance leg passed, including the field-for-field invoice
