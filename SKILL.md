@@ -53,7 +53,7 @@ Reads (nothing asked):
 | Tool | What it does | Returns |
 | --- | --- | --- |
 | `get_discovery` | One-call orientation: product, shapes, the two-part flow, artwork summary, capabilities. Part 1 content only: no pricing. | `server`, `introduction`, `capabilities` |
-| `get_quote` (alias `get_pricing`) | The binding quote at an exact quantity. Quantities under the 100-disc minimum are refused with the minimum stated. Maximum 7000. | `discUnitCents`, `discSubtotalCents`, `grandTotalCents`, `discount` (conditional line), `shippingLine`, `taxNote` |
+| `get_quote` (also findable as "get_pricing"; there is no separate `get_pricing` tool) | The binding quote at an exact quantity. Quantities under the 100-disc minimum are refused with the minimum stated. Maximum 7000. | `discUnitCents`, `discSubtotalCents`, `grandTotalCents`, `discount` (conditional line), `shippingLine`, `taxNote` |
 | `get_product` | Full product facts: discs, stands, badges, mounting, shipping terms. | `discs`, `stands`, `badges`, `shipping` |
 | `get_artwork_spec` | Production artwork geometry as structured millimetre data, plain guidelines, delivered example designs, and the optional logo ask. | geometry per shape, `guidelines`, `examples`, `logoAsk` |
 | `get_order_questions` | The order questions as structured data, in Ryan's order: email first (captured by `start_order_intent`), then organization name, shipping address and phone, quantity (with the metal-surfaces count beside it), shape, mounting with picture options, and the link destination as a recap confirmation. The price range line is first stated at this Part 2 entry. | `questions` in order |

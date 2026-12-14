@@ -73,9 +73,10 @@ This server moves no money itself: when an order is placed, Tap.Giving emails th
 | Tool | What it does | Annotations | Returns |
 |---|---|---|---|
 | `get_discovery` | One-call orientation: the product, the two shapes, the two-part flow (Part 1 design, Part 2 order), the artwork summary, and the tool list. Part 1 content only: no pricing, no credential of any kind. | readOnlyHint: true, idempotentHint: true | `server`, `introduction.product`, `capabilities` |
-| `get_quote` (alias `get_pricing`) | Part 2: an exact quote from the published tiers; below 100 discs is refused with the minimum stated. | readOnlyHint: true, idempotentHint: true | `discUnitCents`, `discSubtotalCents`, `grandTotalCents`, and the discount-eligibility sentence |
+| `get_quote` (also findable as "get_pricing"; there is no separate `get_pricing` tool) | Part 2: an exact quote from the published tiers; below 100 discs is refused with the minimum stated. | readOnlyHint: true, idempotentHint: true | `discUnitCents`, `discSubtotalCents`, `grandTotalCents`, and the discount-eligibility sentence |
 | `get_product` | Full product facts: sizes, materials, mounting, turnaround, anti-metal facts, related products. Part 1 surface: no prices. | readOnlyHint: true, idempotentHint: true | product facts with images |
 | `get_artwork_spec` | The design spec as machine-followable data: geometry, bleed, safe zones, the numbered delivered-artwork examples with their reproduction data, the P-13 verify-against-example data, and the print-ready PDF output standard (the user's agent produces the PDF; the server never builds or returns one). | readOnlyHint: true, idempotentHint: true | spec data with images |
+| `get_examples` | The delivered-design gallery: real finished discs Tap.Giving produced, as labeled images, paged nine at a time. Part 1 surface: no prices. | readOnlyHint: true, idempotentHint: true | labeled example images |
 | `get_order_questions` | Part 2 entry: the order questions in Ryan's order (email first via the intent capture, then organization name, shipping address and phone, quantity, shape, mounting, and the link destination as a recap confirmation). The price range line is first stated here. | readOnlyHint: true, idempotentHint: true | the question set as structured data, with images |
 | `get_recap` | The pre-order recap: the artwork, the answers, and the exact total, bound to the captured intent's email. | readOnlyHint: true, idempotentHint: true | recap block with the artwork image |
 | `start_order_intent` | Captures the contact email (Part 2 opens here) and returns the plain next step: no key, no login, no account is needed to complete an order. | readOnlyHint: false, idempotentHint: true | `{captured, nextStep}` |
@@ -638,9 +639,9 @@ is stored. Your reference is in your invoice email; if you cannot find it, email
 A registry record for this server lives in this repo as
 [`server.json`](server.json), in the official MCP Registry format:
 the namespace-tied name, a short description, the server version,
-and the remote endpoint. The record is created and validated;
-publishing it to the registry is a separate step, so the server is
-not listed yet.
+and the remote endpoint. The record is published to the official MCP Registry as
+`io.github.Tap-Giving/tap-giving-mcp` by `.github/workflows/publish-mcp.yml`,
+which runs on any push to main that changes `server.json`.
 
 ## Development
 
