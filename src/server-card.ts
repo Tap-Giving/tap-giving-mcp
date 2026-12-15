@@ -25,7 +25,7 @@ import { TOOLS } from "./tools.ts";
 
 export const SERVER_CARD_SCHEMA_URL =
   "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json";
-export const SERVER_CARD_NAME = "io.github.ryanshook/tap-giving-mcp";
+export const SERVER_CARD_NAME = "io.github.Tap-Giving/tap-giving-mcp";
 export const SERVER_VERSION = "1.0.0";
 export const SERVER_CARD_DESCRIPTION =
   "Design and order custom NFC tap discs for organizations of every kind.";
