@@ -308,6 +308,7 @@ tool, a worked example, and the error catalog).
 | `get_quote` | [2.3 Tool: get_quote](#23-tool-get_quote-v1-read-no-key) |
 | `get_product` | [2.4 Tool: get_product](#24-tool-get_product-v1-read-no-key) |
 | `get_artwork_spec` | [2.6 Design in v1](#26-design-in-v1-in-ryans-ruled-shape-changed-by-ryans-answer-2026-11-06) (the spec half) |
+| `get_examples` | [2.6 Design in v1](#26-design-in-v1-in-ryans-ruled-shape-changed-by-ryans-answer-2026-11-06) (the examples half; landed 2026-11-10 in commit 6eb7766) |
 | `submit_artwork` | [2.6 Design in v1](#26-design-in-v1-in-ryans-ruled-shape-changed-by-ryans-answer-2026-11-06) (the submission half) |
 | `start_order_intent` | [3.4 Cold first contact and the kickoff](#34-cold-first-contact-and-the-kickoff-start_order_intent-v1) |
 | `get_order_questions` | [2.11 The v1 journey](#211-the-v1-journey-in-ryans-order-binding-flow) (step 2 question set) |
@@ -1227,7 +1228,7 @@ instead (for manual_exception, the human route; for conflict, which
 fields differ). No error ever returns another organization's data, a
 stack trace, or a secret.
 
-### 2.9.1 Webhooks: proof_ready and shipped (PROPOSAL, PENDING CEO SETTLEMENT: retire in v1)
+### 2.9.1 Webhooks: proof_ready and shipped (RETIRED in v1, settled 2026-11-09: register_webhook is not in the published tool set)
 
 (Amended 2026-11-09, SETTLED by the CEO 2026-11-09: register_webhook leaves the published tool set in v1. The facts: registration stored one subscription per organization with a secret shown once; delivery was never built, so no push has ever fired; and a live prefix list on 2026-11-09 returned zero WEBHOOK records, so retiring the tool orphans nothing. The recorded v1.1 revival path is capability-bound registration: the statusRef of section 2.8 authorizes one webhook per order, if delivery is ever built. The text below is the historical registration contract, not a live offer.)
 
