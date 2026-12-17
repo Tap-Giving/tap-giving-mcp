@@ -11,3 +11,6 @@ dist/
 src/example-assets/*.png
 !src/example-assets/*.png.ts
 build/
+
+# Complete-log standard: runtime logs are never committed.
+logs/
