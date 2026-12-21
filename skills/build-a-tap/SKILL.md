@@ -85,6 +85,7 @@ Call `get_artwork_spec` with the chosen shape and treat its answer as the source
 - Build on a 106 mm square artboard. The cut is the inner 100 mm shape, with 3 mm of bleed past the cut on every side.
 - Keep every important element inside the safe zone (a 45 mm radius from center for round, 47 mm from center to each edge for square).
 - Use a flat solid color background carried out to the bleed edge.
+- Disc artwork is logo-only. Never add text to the disc art (no slogans, captions, instructions, or a typed-out name). With no logo, hand the organization name to the Tap.Giving team as described below instead of setting it as text.
 - The logo sits directly on the disc background, never on a white chip, badge, or panel, and is at least 18 mm at final size, with clear space around it.
 - Pull the logo from the organization's website (published logo assets first, then its own social profiles), or take the file the person supplies.
 - Compose in sRGB.
