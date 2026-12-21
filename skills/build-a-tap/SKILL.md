@@ -7,6 +7,36 @@ description: End-to-end playbook for taking a church, nonprofit, or other organi
 
 A tap disc is a durable NFC disc a visitor taps with a phone to open the organization's page, with no app needed. This skill walks an organization from "we are interested" to a finished design and, if they want it, a placed order. The server prepares the design proof and the invoice. People approve the design, pay the invoice, and release production.
 
+## Start in this chat
+
+No signup, key, install or browser is needed when you can POST. Ask for the shape, the organization's own logo and a background color. Offer two variations using that logo. Show the person the real design, ask what to change, and iterate. Get permission before uploading. If you cannot show a local preview, ask permission to send the file for a preview first. Never invent a logo or submit an example as their design.
+
+- Connected MCP clients call the named tools directly. For a text-only call, use the same JSON arguments below. The existing base64 option also works.
+- With ordinary HTTP, GET https://tap.giving/mcp/http for the live argument schemas. POST one JSON object to https://tap.giving/mcp/http/TOOL_NAME with Content-Type application/json. Read the fields directly. Start with get_discovery using `{}`, then get_artwork_spec using `{"shape":"round"}`. Use get_examples for references.
+- A client already sending JSON-RPC can POST to https://tap.giving/mcp with `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_discovery","arguments":{}}}`. Read result.structuredContent and check result.isError.
+- HTTP failures return error.code, error.message and error.retryable. Correct invalid inputs. Wait before retrying a rate limit. Never send customer data or file contents in query parameters.
+
+## Send the design straight from chat
+
+For file access, send the finished file as the request body. Use the actual media type (PNG, SVG, JPEG, WebP, GIF or PDF) and a maximum of 5242880 bytes. For example, with a PNG file and a round disc use
+
+```http
+POST https://tap.giving/mcp/http/submit_artwork?shape=round
+Content-Type: image/png
+
+<exact PNG bytes>
+```
+
+For JSON only, compose a self-contained SVG. Replace the sample diamond with the actual authorized logo paths and adjust the color. Keep all logo paths proportional. Leave out external links, scripts, live text and trim guides. POST this argument shape to https://tap.giving/mcp/http/submit_artwork or use it with the MCP tool.
+
+```json
+{"shape":"round","file":{"svg":"<svg xmlns='http://www.w3.org/2000/svg' width='106mm' height='106mm' viewBox='0 0 106 106'><rect width='106' height='106' fill='#193654'/><path fill='#ffffff' d='M53 27 L79 53 L53 79 L27 53 Z'/></svg>"}}
+```
+
+Check received and keep artworkRef. The server computes sha256 for these two paths. Show preview.urls.round or preview.urls.square when present, or the MCP preview image. The original is at displayUrl. If preview.kind is unavailable, do not claim to see it. Ask which version to keep. Each edit gets its own artworkRef. Keep links and references private. Anyone with the link can fetch the file for 30 days. A file receipt alone places no order and sends no email.
+
+If you cannot send the file but can POST order details, give the person the file and https://tap.giving/agents#upload-artwork to upload it once. Ask them to paste the returned artworkRef into this chat and resume. Only if you cannot POST at all, provide a square PNG at least 2048 by 2048 pixels with the chosen design and link directly to https://tap.giving/agents#agent-proof-form for proof and contact submission. The team follows up by email. This form does not place an order.
+
 ## When to use this skill
 
 - Someone wants tap discs (also called tap tags or tap plates) for a church, nonprofit, restaurant, coffee shop, or local business.
@@ -89,16 +119,16 @@ Call `get_artwork_spec` with the chosen shape and treat its answer as the source
 - The logo sits directly on the disc background, never on a white chip, badge, or panel, and is at least 18 mm at final size, with clear space around it.
 - Pull the logo from the organization's website (published logo assets first, then its own social profiles), or take the file the person supplies.
 - Compose in sRGB.
-- If a printed QR code is part of the design, it sits on white and is a labeled mock built from the URL the person entered. Production encodes the disc's own Tap.Giving address pointing at the same destination. Never invent a raw destination URL for the artwork.
+- Keep the destination separate from the artwork. Add no QR code or lettering. A wordmark within the organization's own logo is part of the logo.
 - If screws mounting is chosen, keep the two 6 mm hole spots on the left and right of the horizontal midline clear.
-- The deliverable of Part 1 is a print-ready PDF your own tools produce (106 mm artboard with bleed, vector preserved, fonts outlined or embedded, one disc per page). This server never builds a PDF. For the proof preview, submit the vector source, SVG preferred.
+- For a separate print-ready PDF, use your own tools (106 mm artboard with bleed, vector preserved, fonts outlined or embedded, one disc per page). This server never builds a PDF. For the proof preview, submit the vector source, SVG preferred.
 
 ## Proof flow
 
 1. Show the person real delivered designs with `get_examples` and let them pick a direction.
 2. Compose the artwork from the spec and the chosen example.
-3. Call `submit_artwork` with the file (filename, media type, base64 bytes) and its hex SHA-256. Pass `shape`, `designUrl`, and `chosenExampleRef` when you have them. Keep the returned `artworkRef`: every later step uses it.
-4. Look at the on-disc preview it returns and compare it with the chosen example item by item (layout, palette, icon treatment, type hierarchy, safe zones, flat solid background). If it diverges, revise and submit again. Each submission mints a new `artworkRef`; use the latest one.
+3. Call `submit_artwork` as above. For existing base64 clients, send file.filename, file.mediaType and file.contentBase64 with top-level sha256 over the exact original bytes. Pass `shape`, `designUrl`, and `chosenExampleRef` when you have them. Keep the returned `artworkRef`: every later step uses it.
+4. Look at the on-disc preview it returns and compare it with the chosen example item by item (layout, palette, icon treatment, type hierarchy, safe zones, flat solid background). If it diverges, revise and submit again. Each submission mints a new `artworkRef`; use the one the person selected.
 5. Formats this server cannot render here (for example PDF) are accepted but get no preview; submit SVG or PNG to see one.
 6. If the person orders, the final design proof is emailed with the invoice. A person approves that proof by email before anything is printed.
 
@@ -109,8 +139,24 @@ Call `get_artwork_spec` with the chosen shape and treat its answer as the source
 3. `get_quote` at the exact quantity (and the metal-surface count when known).
 4. `get_recap` with quantity, size, mounting, the full shipping address with phone, the `artworkRef`, the link destination, and `contactEmail`. Show the person everything it returns: the design on the disc, quantity, address, and exact cost. A recap without `contactEmail` is a summary only and cannot be placed.
 5. When the person confirms, `create_order` with the same inputs, the `recapRef`, and an `idempotencyKey` you mint once for this order (8 to 128 characters) and reuse on any retry. This is the step labeled "Email me my invoice and design proof."
-6. Give the person the status reference from the response and tell them the invoice and the design proof are on their way to the contact email.
+6. Give the person the status reference from the response and report the actual invoice and delivery state as described below.
 7. Later, `get_order_status` with that status reference shows where the order stands.
+
+## Example order arguments for either transport
+
+Use real answers with consent. Replace all placeholders. Keep the selected artworkRef throughout. Send start_order_intent with `{"email":"CONTACT_EMAIL","organizationName":"ORGANIZATION","artworkRef":"ARTWORK_REF"}` only with permission for email follow-up. Call get_order_questions with `{}` and get_quote with e.g. `{"quantity":200,"antiMetalCount":0}`. Use this shape for get_recap.
+
+```json
+{
+  "contactEmail":"CONTACT_EMAIL","contactName":"CONTACT_NAME","contactPhone":"PHONE",
+  "quantity":200,"antiMetalCount":0,"size":"100mm-round","mounting":"adhesive",
+  "artworkRef":"ARTWORK_REF","linkDestination":"https://example.org/give",
+  "shipTo":{"name":"RECIPIENT","street":"STREET","city":"CITY","state":"STATE",
+            "postalCode":"POSTAL_CODE","country":"COUNTRY","phone":"DELIVERY_PHONE"}
+}
+```
+
+Size is 100mm-round or 100mm-square. Mounting is adhesive or screws. Show the recap including the design, destination, shipping and exact total. If anything changes get a new recap. Ask explicitly before placing the order. For create_order add organizationName, recapRef and a fresh idempotencyKey to that same object. Save it before sending. On a timeout reuse the exact request and key. Share orderRef and keep statusRef private. Return invoice.hostedInvoiceUrl to the person to pay. If invoice is missing or held, report the returned state and use get_order_status with `{"statusRef":"STATUS_REF"}`. Never create a second order to obtain a link. Only say email was sent when customerEmail.sent confirms it.
 
 ## Human gates and limits
 

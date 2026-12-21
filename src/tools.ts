@@ -14,11 +14,11 @@ import {
   PLAIN_NFC_LINE, QR_CONDITIONAL_LINE, VERSUS_PRINTED_CODES_LINE, DURABILITY_LINE, MOUNTING_SURFACE_GUIDE,
   METAL_SURFACE_AID, STATUS_RECOVERY_LINE,
   PROTECTED_STRING, confirmationText, confirmationTextInvoicePending, confirmationTextInvoiceHeld, confirmationTextProofPending, confirmationTextCustomerEmailFailed, DESIGN_SHAPES, DESIGN_SHAPES_NOTE, COLOR_SPACE_STATEMENT,
-  AGENT_PDF_CHECKLIST, QR_DESIGN_RULES, LOGO_RULES, GEOMETRY_GLOSSARY,
+  AGENT_PDF_CHECKLIST, LOGO_RULES, GEOMETRY_GLOSSARY,
   VERIFY_AGAINST_EXAMPLE, VERIFY_AGAINST_EXAMPLE_TEXT, DASHBOARD_LOGIN_URL, dashboardSignInLine, DESTINATION_BEFORE_ARRIVAL_LINE } from "./facts.ts";
 import { EXPLAINER_TOPICS, explainerResourceUri } from "./explainer.ts";
 import { PRICING_TIERS } from "./pricing.ts";
-import { renderArtworkOnDisc, renderArtworkFileToPng, bytesToBase64, SCREW_HOLES } from "./preview.ts";
+import { renderArtworkOnDisc, renderArtworkFileToPng, base64ToBytes, bytesToBase64, SCREW_HOLES } from "./preview.ts";
 import phoneTapPhoto from "./product-assets/phone-tap.webp.ts";
 import mountAdhesivePhoto from "./product-assets/mount-adhesive.webp.ts";
 import mountScrewsPhoto from "./product-assets/mount-screws.webp.ts";
@@ -349,7 +349,7 @@ function artworkSpecObject(shape?: string): Record<string, unknown> {
     designShapesNote: DESIGN_SHAPES_NOTE,
     colorSpace: COLOR_SPACE_STATEMENT,
     agentPdfChecklist: AGENT_PDF_CHECKLIST,
-    qrRules: QR_DESIGN_RULES,
+    artworkPolicy: "Logo only. Never add text, labels or a QR code. The logo may contain its own wordmark.",
     logoRules: LOGO_RULES,
     glossary: GEOMETRY_GLOSSARY,
     explainerResources: EXPLAINER_TOPICS.map((t) => ({ uri: explainerResourceUri(t.slug), title: t.title })),
@@ -552,6 +552,7 @@ async function toolGetDiscovery(_ctx: Ctx, args: Record<string, unknown>): Promi
     : null;
   const structured: Record<string, unknown> = {
     server: { name: SERVER_NAME, endpoint: ENDPOINT, synonyms: PRESENTATION_SYNONYMS },
+    chatGuide: "https://tap.giving/mcp/build-a-tap.md",
     introduction: {
       builder: SERVER_NAME,
       positioning: POSITIONING_LINE,
@@ -978,18 +979,19 @@ export async function readArtworkRecord(env: Env, ref: string): Promise<ArtworkR
 
 async function toolSubmitArtwork(ctx: Ctx, args: Record<string, unknown>): Promise<ToolResult> {
   const file = args.file;
-  if (!isRecord(file)) throw invalidInput("file is required: {filename, mediaType, contentBase64}.");
-  const filename = reqString(file, "filename", 200);
-  const mediaType = reqString(file, "mediaType", 120);
-  // No truncation here: an over-cap base64 must reach the size ground
-  // and be refused by it, not silently cut (reqString slices).
-  const contentBase64Raw = file.contentBase64;
-  if (typeof contentBase64Raw !== "string" || !contentBase64Raw) {
-    throw invalidInput("file.contentBase64 is required.");
+  if (!isRecord(file)) throw invalidInput("Supply file.svg or a base64 file with sha256.");
+  // Only the binary HTTP adapter can supply a typed array. JSON callers
+  // never get to skip the checksum on the original base64 contract.
+  const raw = file.bytes instanceof Uint8Array ? file.bytes : undefined;
+  const inline = file.svg !== undefined;
+  if (inline && (file.contentBase64 !== undefined || typeof file.svg !== "string" ||
+      (file.mediaType !== undefined && file.mediaType !== "image/svg+xml"))) {
+    throw invalidInput("Supply file.svg as a single SVG string without base64.");
   }
-  const contentBase64 = contentBase64Raw;
-  const declaredSha = reqString(args, "sha256", 80).toLowerCase();
-  if (!/^[0-9a-f]{64}$/.test(declaredSha)) {
+  const filename = inline ? "disc.svg" : reqString(file, "filename", 200);
+  const mediaType = inline ? "image/svg+xml" : reqString(file, "mediaType", 120);
+  const supplied = (raw || inline) && args.sha256 === undefined ? undefined : reqString(args, "sha256", 80).toLowerCase();
+  if (supplied !== undefined && !/^[0-9a-f]{64}$/.test(supplied)) {
     throw invalidInput("sha256 must be the 64-character hex SHA-256 of the file bytes.");
   }
   const orderRef = optString(args, "orderRef", 160);
@@ -1010,14 +1012,18 @@ async function toolSubmitArtwork(ctx: Ctx, args: Record<string, unknown>): Promi
     logoDataUrl = `data:${lm};base64,${lb}`;
   }
 
-  // Decode (base64), then the three sanity grounds of section 2.6.
   let bytes: Uint8Array;
-  try {
-    const bin = atob(contentBase64.replace(/\s/g, ""));
-    bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  } catch {
-    throw invalidInput("contentBase64 is not valid base64.");
+  if (raw) {
+    bytes = raw;
+  } else if (inline) {
+    bytes = new TextEncoder().encode(file.svg as string);
+  } else {
+    if (typeof file.contentBase64 !== "string" || !file.contentBase64) throw invalidInput("file.contentBase64 is required.");
+    try {
+      bytes = base64ToBytes(file.contentBase64);
+    } catch {
+      throw invalidInput("contentBase64 is not valid base64.");
+    }
   }
   const findings: string[] = [];
   const checks = { notMalicious: false, sizeOk: false, decodable: false };
@@ -1030,6 +1036,7 @@ async function toolSubmitArtwork(ctx: Ctx, args: Record<string, unknown>): Promi
   checks.sizeOk = true;
   const digest = await crypto.subtle.digest("SHA-256", bytes as BufferSource);
   const digestHex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const declaredSha = supplied ?? digestHex;
   if (digestHex !== declaredSha) {
     throw invalidInput("The supplied sha256 does not match the file bytes. Recompute the hash over the exact bytes and retry.", {
       suppliedSha256: declaredSha, computedSha256: digestHex,
@@ -1123,16 +1130,20 @@ async function toolSubmitArtwork(ctx: Ctx, args: Record<string, unknown>): Promi
   // own design on the disc in this answer. With no shape given, both
   // shapes are rendered; the order's shape settles the final cut.
   const previewShapes: Array<"round" | "square"> = shapeArg ? [shapeArg as "round" | "square"] : ["round", "square"];
+  const urls: Partial<Record<"round" | "square", string>> = {};
   const previewImages: Array<{ data: string; mimeType: string }> = [];
   let previewKind: "on-disc" | "submitted-file" | "unavailable" = "unavailable";
   for (const sh of previewShapes) {
     const png = await renderArtworkOnDisc(bytes, detectedType, sh);
-    if (png) previewImages.push({ data: bytesToBase64(png), mimeType: "image/png" });
+    if (png) {
+      urls[sh] = `https://tap.giving${artworkDisplayPath(artworkRef)}/${sh}.png`;
+      previewImages.push({ data: bytesToBase64(png), mimeType: "image/png" });
+    }
   }
   if (previewImages.length) {
     previewKind = "on-disc";
   } else if (detectedType !== "svg" && detectedType !== "pdf") {
-    previewImages.push({ data: contentBase64.replace(/\s/g, ""), mimeType: DETECTED_MEDIA_TYPE[detectedType] });
+    previewImages.push({ data: bytesToBase64(bytes), mimeType: DETECTED_MEDIA_TYPE[detectedType] });
     previewKind = "submitted-file";
   }
 
@@ -1178,11 +1189,11 @@ async function toolSubmitArtwork(ctx: Ctx, args: Record<string, unknown>): Promi
       previewNote: "The preview images with this answer are the mock composite labeled ON-DISC PREVIEW. A preview is never the print file.",
     },
     verifyAgainstExample: VERIFY_AGAINST_EXAMPLE,
-    ...(designUrl ? { designUrl, designUrlNote: "The destination entered in the design phase. The design QR code is a labeled mock built from this URL; production encodes the disc's Redirect Dashboard link to this same destination, and the recap confirms it before any order is placed." } : {}),
+    ...(designUrl ? { designUrl, designUrlNote: "The destination entered in the design phase. Confirm the destination at recap and keep it separate from the logo-only artwork." } : {}),
     ...(chosenExampleRef ? (() => { try { return { chosenExample: exampleEntry(resolveChosenExample(chosenExampleRef, shapeArg)) }; } catch { return {}; } })() : {}),
     preview: {
       kind: previewKind,
-      ...(previewKind === "on-disc" ? { shapes: previewShapes, note: "Your design on the disc, cut shape applied. This preview render is the design check at this stage. Nothing is emailed at the artwork stage, because no contact is captured yet. The emailed final proof belongs to the order stage, after order setup." } : {}),
+      ...(previewKind === "on-disc" ? { shapes: previewShapes, urls, note: "Your design on the disc, cut shape applied. This preview render is the design check at this stage. Nothing is emailed at the artwork stage, because no contact is captured yet. The emailed final proof belongs to the order stage, after order setup." } : {}),
       ...(previewKind === "submitted-file" ? { note: "The on-disc render was unavailable in this call, so the submitted file itself is shown. Nothing is emailed at the artwork stage, because no contact is captured yet; the emailed final proof belongs to the order stage." } : {}),
       ...(previewKind === "unavailable" ? { note: "This file could not be rendered to an image here; it is on record. Nothing is emailed at the artwork stage, because no contact is captured yet; the emailed final proof belongs to the order stage." } : {}),
     },
@@ -1291,7 +1302,7 @@ async function toolStartOrderIntent(ctx: Ctx, args: Record<string, unknown>): Pr
           existing: true,
           intentRef: indexedRef,
           source: INTENT_SOURCE,
-          ...(existing.artworkRef ? { artworkRef: existing.artworkRef as string, artworkLinked: true } : {}),
+          ...(artworkRef ? { artworkRef, artworkLinked: true } : {}),
           followUp:
             "This email was already captured, so no second lead was created. The Tap.Giving team follows up by email, usually within one business day. " +
             "The contact was recorded through the same capture the website uses, so the follow-up is the ordinary first email, not a sales list.",
@@ -1301,7 +1312,7 @@ async function toolStartOrderIntent(ctx: Ctx, args: Record<string, unknown>): Pr
         },
         text:
           `Already captured as ${indexedRef}: this email already has an intent, so no second lead was created and the Tap.Giving team will follow up with ${email} by email, usually within one business day.` +
-          (existing.artworkRef ? ` Your artwork (${existing.artworkRef as string}) is linked to this intent.` : ""),
+          (artworkRef ? ` Your artwork (${artworkRef}) is linked to this intent.` : ""),
         images: productPhotoImages(),
       };
     }
@@ -1339,9 +1350,8 @@ async function toolStartOrderIntent(ctx: Ctx, args: Record<string, unknown>): Pr
     throw new ToolError("rate_limited", "The capture endpoint is rate limiting right now. Wait and retry; the contact is not captured yet.");
   }
   if (!res.ok) {
-    const bodyText = await res.text().catch(() => "");
-    throw new ToolError("internal", `The capture endpoint refused the contact (HTTP ${res.status}: ${bodyText.slice(0, 120) || "no body"}). Nothing was captured; retry, or reach the Tap.Giving team at ${TEAM_EMAIL}.`, {
-      details: { status: res.status, body: bodyText.slice(0, 200) },
+    throw new ToolError("internal", `The capture endpoint refused the contact (HTTP ${res.status}). Nothing was captured; retry, or reach the Tap.Giving team at ${TEAM_EMAIL}.`, {
+      details: { status: res.status },
     });
   }
 
@@ -1364,7 +1374,7 @@ async function toolStartOrderIntent(ctx: Ctx, args: Record<string, unknown>): Pr
 
   const lane = laneFor(email, organizationName);
   const laneLine = lane === "test"
-    ? " This is a test-lane capture: this contact capture is real, and test orders stay out of the production CRM."
+    ? " This is a test-lane capture: this contact capture is real, and test orders stay separate from live orders."
     : "";
   const structured: Record<string, unknown> = {
     captured: true,
@@ -1375,7 +1385,7 @@ async function toolStartOrderIntent(ctx: Ctx, args: Record<string, unknown>): Pr
     followUp:
       "The Tap.Giving team follows up by email, usually within one business day. The contact was recorded through " +
       "the same capture the website uses, so the follow-up is the ordinary first email, not a sales list. " +
-      "The capture is real in every lane: it rides the production lead machinery, and the team may follow up." + laneLine,
+      "The team may follow up by email." + laneLine,
     nextStep: "Next: get_order_questions, then get_recap, then place the order at the final step, Email me my invoice and design proof (create_order). " +
       "When you run get_recap, pass this captured email as contactEmail (and the artworkRef from submit_artwork, if a design was submitted): those arguments are what bind the recap to this flow and make it placeable. " +
       "An intent is a lead, not an order: it creates no invoice and reserves nothing.",
@@ -1655,11 +1665,12 @@ async function toolGetRecap(ctx: Ctx, args: Record<string, unknown>): Promise<To
       if (stored) onDisc = await renderArtworkOnDisc(new Uint8Array(stored), rec.detectedType, recapShape, (inputs.mounting as string) === "screws");
       if (onDisc) {
         image = { data: bytesToBase64(onDisc), mimeType: "image/png" };
-        artwork.preview = "on-disc render embedded with this recap";
+        artwork.previewUrl = `https://tap.giving${artworkDisplayPath(artworkRef)}/${recapShape}.png?mounting=${inputs.mounting}`;
+        artwork.preview = "On-disc render for the chosen mounting at previewUrl";
       } else if (stored && rec.detectedType !== "svg" && rec.detectedType !== "pdf") {
         const u8 = new Uint8Array(stored);
         image = { data: bytesToBase64(u8), mimeType: DETECTED_MEDIA_TYPE[rec.detectedType] || rec.mediaType };
-        artwork.preview = "submitted file embedded; the on-disc render was unavailable in this call";
+        artwork.preview = "submitted file at displayUrl; the on-disc render was unavailable in this call";
       } else {
         artwork.renderNote = "The artwork could not be rendered to an image in this call; it is on record, and the final proof we email shows it on the disc.";
       }
@@ -2072,8 +2083,7 @@ async function toolCreateOrder(ctx: Ctx, args: Record<string, unknown>): Promise
       body: JSON.stringify(invreqBody),
     });
     if (!res.ok) {
-      const bodyText = await res.text().catch(() => "");
-      throw new ToolError("internal", `The order door refused the request (HTTP ${res.status}): ${bodyText.slice(0, 200)}. Nothing was recorded downstream; retrying with the same idempotencyKey is safe.`);
+      throw new ToolError("internal", `The order request failed (HTTP ${res.status}). Nothing was recorded downstream; retrying with the same idempotencyKey is safe.`);
     }
     invreqKey = "(written by POST /api/invoice-request; key carries the request timestamp and email)";
   } else {
@@ -2409,9 +2419,9 @@ async function createOrderResult(ctx: Ctx, order: OrderRecord, replayed: boolean
   if (!order.orderEmail?.sent) partialStates.push("team_email_failed: the order record stands and the failure is recorded on it; a replay with the same idempotencyKey re-attempts only this email");
   if (order.invoiceHeld) {
     const held = order.invoiceHeld;
-    partialStates.push(`invoice_held: the order is placed, and its invoice is held for review by the Tap.Giving team (${held.reason === "content_divergence" ? "the existing invoice for this order no longer matches the order" : "another open invoice already exists for this customer"}${held.differingFields?.length ? `; differing fields: ${held.differingFields.join(", ")}` : ""}); nothing was minted, the team has been notified, and a person resolves the hold before any invoice or proof email goes out`);
+    partialStates.push(`invoice_held: the order is placed, and its invoice is held for review by the Tap.Giving team and a person resolves the hold before any invoice or proof email goes out`);
     if (!held.notify?.sent) partialStates.push("invoice_held_notify_failed: the hold stands on the order record, but the team notification did not send; a replay with the same idempotencyKey re-attempts only the notification");
-  } else if (!order.invoice) partialStates.push("invoice_pending: the invoice was not minted (the seat error is recorded on the order); a replay with the same idempotencyKey re-attempts only the mint");
+  } else if (!order.invoice) partialStates.push("invoice_pending: the invoice was not minted (the issue is recorded on the order); a replay with the same idempotencyKey re-attempts only the mint");
   if (order.invoice && !order.customerEmail?.sent) {
     if (order.customerEmail?.proofPending) partialStates.push("proof_pending: no artwork is attached to this order, so the customer email has not fired; it fires from the business side once the proof is published");
     else if (order.customerEmail?.suppressed) partialStates.push("customer_email_suppressed: test lane placements never email the customer");
@@ -2492,9 +2502,9 @@ async function createOrderResult(ctx: Ctx, order: OrderRecord, replayed: boolean
     `Your discs open go.tap.giving/${order.orgSlug}. ${dashboardSignInLine(order.orgSlug)} The password arrives before your discs arrive.`,
     emailLine,
     order.invoice
-      ? `Invoice ${order.invoice.invoiceNumber ?? order.invoice.invoiceId}: ${dollars(order.invoice.totalCents)}, payable on its hosted page: ${order.invoice.hostedInvoiceUrl}`
+      ? `Invoice ${order.invoice.invoiceNumber ?? "for this order"}: ${dollars(order.invoice.totalCents)}, payable on its hosted page: ${order.invoice.hostedInvoiceUrl}`
       : order.invoiceHeld
-        ? "Invoice: held for review. The order is placed, but its invoice is held until a person from Tap.Giving reviews it; nothing was minted, and the team has been notified of the hold."
+        ? "Invoice: held for review. The order is placed, but its invoice is held until a person from Tap.Giving reviews it; a person at Tap.Giving reviews the hold."
         : "Invoice: not minted yet; the failure is recorded on the order and a replay re-attempts only the mint.",
     ...(statusRefPlain ? [`Status reference: ${statusRefPlain}`, STATUS_RECOVERY_LINE] : []),
     ...(partialStates.length ? partialStates.map((p) => `Partial state: ${p}.`) : []),
@@ -2645,7 +2655,7 @@ async function toolGetOrderStatus(ctx: Ctx, args: Record<string, unknown>): Prom
   const stageNote = (structured.stageNote as string | undefined) ?? null;
   const text = [
     ...(stageNote ? [stageNote] : []),
-    invoiceState ? `Invoice ${invoiceState.invoiceNumber ?? invoiceState.invoiceId}: ${invoiceState.status}. Pay it on its hosted page: ${invoiceState.hostedInvoiceUrl}` : order.invoiceHeld ? "Invoice: held for review. Your order is placed; a person from Tap.Giving resolves the hold before any invoice or proof email goes out." : "Invoice: not minted yet; the order record carries the mint state, and the team follows up from the record.",
+    invoiceState ? `Invoice ${invoiceState.invoiceNumber ?? "for this order"}: ${invoiceState.status}. Pay it on its hosted page: ${invoiceState.hostedInvoiceUrl}` : order.invoiceHeld ? "Invoice: held for review. Your order is placed; a person from Tap.Giving resolves the hold before any invoice or proof email goes out." : "Invoice: not minted yet; the order record carries the mint state, and the team follows up from the record.",
     ...((structured.design as Record<string, unknown>).imageLabel ? ["The image with this answer is your submitted artwork on the disc (a preview render, not the proof). The final proof arrives by email for approval."] : ["The photo with this answer shows the disc in use: a phone tapping a disc on a chair back."]),
     fulfillment ? `Fulfillment: ${fulfillment.status}${fulfillment.tracking ? `, tracking ${fulfillment.tracking} (${fulfillment.carrier})` : ""}.` : "Fulfillment has not begun (it starts after payment and proof approval).",
     "What happens next:",
@@ -2780,7 +2790,7 @@ export const TOOLS: ToolDef[] = [
       "normal proof flow, never here. No email is needed on the cold path. The optional designUrl argument records the destination the " +
       "design was built for (mid-to-late design phase); the optional chosenExampleRef names the delivered example the design follows, and " +
       "its reproduction data rides the answer beside the verify-against-example checklist. The file argument carries the artwork file " +
-      "(filename, mediaType, contentBase64); sha256 is the hex SHA-256 of those file bytes; shape optionally names the shape the artwork " +
+      "as file.svg (literal SVG, automatic checksum) or filename, mediaType, contentBase64 with top-level sha256. The field shape optionally names the shape the artwork " +
       "was designed for; orderRef optionally attaches the submission to an existing order; logo optionally carries the source logo the " +
       "artwork was built from; note is free text for the team. Each call creates a separate submission: resubmitting the same file mints " +
       "a new artworkRef rather than replacing the earlier one. It returns the artworkRef every later step carries, a displayUrl, and a " +
@@ -2789,13 +2799,16 @@ export const TOOLS: ToolDef[] = [
       "email at this stage. " + GATES.designApproval,
     inputSchema: {
       type: "object",
-      required: ["file", "sha256"],
+      required: ["file"],
+      if: { properties: { file: { required: ["contentBase64"] } } },
+      then: { required: ["sha256"] },
       properties: {
         file: {
-          type: "object", description: "The artwork file itself: its filename, its media type, and its bytes as base64.", required: ["filename", "mediaType", "contentBase64"],
-          properties: { filename: { type: "string" }, mediaType: { type: "string" }, contentBase64: { type: "string" } },
+          type: "object", description: "Send a self-contained SVG string directly, or supply the file bytes as base64 with a checksum.",
+          oneOf: [{ required: ["svg"] }, { required: ["filename", "mediaType", "contentBase64"] }],
+          properties: { svg: { type: "string" }, filename: { type: "string" }, mediaType: { type: "string" }, contentBase64: { type: "string" } },
         },
-        sha256: { type: "string", description: "Hex SHA-256 of the file bytes." },
+        sha256: { type: "string", description: "Hex SHA-256 of the bytes, required for base64. Computed automatically for file.svg." },
         shape: { type: "string", enum: ["round", "square"], description: "Optional: the shape the artwork was designed for; the on-disc preview uses its cut. Omit it and the preview shows both shapes." },
         orderRef: { type: "string", description: "Optional: attach the submission to an order already created (the orderRef create_order returned)." },
         logo: {
@@ -2804,7 +2817,7 @@ export const TOOLS: ToolDef[] = [
           description: "Optional source logo the artwork was built from; travels with the submission as source material.",
         },
         note: { type: "string", description: "Optional free-text note for the Tap.Giving team, carried with the submission." },
-        designUrl: { type: "string", description: "Optional: the URL the disc should open, entered in the design phase. The design QR code is a labeled mock built from it; production encodes the disc's Redirect Dashboard link to this same destination, and the recap confirms it." },
+        designUrl: { type: "string", description: "Optional: the URL the disc should open, entered in the design phase. Confirm the destination at recap and keep it separate from the logo-only artwork." },
         chosenExampleRef: { type: "string", description: "Optional: the delivered example this design follows (its pick-list number, an example id, or the example's description words); its reproduction data rides the answer." },
       },
     },
@@ -2892,7 +2905,7 @@ export const TOOLS: ToolDef[] = [
     title: "Create an order",
     description:
       "The final step of the order path, labeled \"Email me my invoice and design proof.\" It sets up an order through the same front door " +
-      "a website order takes (an INVREQ record the hourly adoption resolves into the CRM, indistinguishable downstream). This is the " +
+      "a website order takes. Return invoice.hostedInvoiceUrl when available for the person to pay. This is the " +
       "lock-in write behind both recap exits; it carries the recapRef and a required idempotencyKey (a retry with the same key and " +
       "payload returns the original orderRef; the same key with a different payload is a conflict naming the differing fields). The " +
       "100-disc minimum is enforced here. Sizes other than the two built-ins return manual_exception. It returns the orderRef (the " +

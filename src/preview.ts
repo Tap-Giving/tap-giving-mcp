@@ -58,11 +58,11 @@ export function extractSvgInner(svgText: string): { viewBox: string; inner: stri
   const closeIdx = svgText.toLowerCase().lastIndexOf("</svg>");
   if (closeIdx < 0) return null;
   const attrs = open[1];
-  const vb = /viewBox\s*=\s*"([^"]+)"/i.exec(attrs)?.[1];
+  const vb = /viewBox\s*=\s*["']([0-9.,+eE\s-]+)["']/i.exec(attrs)?.[1];
   let viewBox = vb;
   if (!viewBox) {
-    const w = /width\s*=\s*"([\d.]+)/i.exec(attrs)?.[1];
-    const h = /height\s*=\s*"([\d.]+)/i.exec(attrs)?.[1];
+    const w = /width\s*=\s*["']([\d.]+)/i.exec(attrs)?.[1];
+    const h = /height\s*=\s*["']([\d.]+)/i.exec(attrs)?.[1];
     if (w && h) viewBox = `0 0 ${w} ${h}`;
   }
   if (!viewBox) return null;

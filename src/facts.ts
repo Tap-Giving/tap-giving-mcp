@@ -209,6 +209,7 @@ export const ARTWORK_GUIDELINES: string[] = [
   "If you choose screws, keep the two 6 mm hole areas clear: the holes are drilled on the left and right midline, so frames and borders should not cross those spots.",
   "The design phase ends in a print-ready PDF your own agent produces from this spec (106 mm artboard with bleed, vector preserved, fonts outlined or embedded, one disc per page); this server never builds or returns a PDF. submit_artwork takes the vector source (SVG preferred) for the on-disc proof, and intake accepts any real image up to 5 MB (5,242,880 bytes decoded); production fitness is judged later in the normal proof flow.",
   "Use a flat solid colour background.",
+  "Logo-only artwork. Preserve the organization's own wordmark. Never add lettering, a QR code or labels.",
   "A logo in a lockup should be at least 18 mm at final size (the smallest size with a shipped precedent).",
   "Production fitness is judged later in the normal proof flow; intake accepts any real image that passes the sanity checks.",
 ];
@@ -416,18 +417,6 @@ export const AGENT_PDF_CHECKLIST: string[] = [
   "Flat solid background carried to the bleed edge.",
   "Every important element inside the safe zone.",
 ];
-
-export const QR_DESIGN_RULES = {
-  mockLabel:
-    "A QR code drawn in the design phase is a labeled mock built from the URL the user entered: it shows size, placement, and contrast truthfully and is marked as a mock.",
-  productionEncoding:
-    "Production encodes the disc's Redirect Dashboard link (its go.tap.giving address) to that same destination, and the destination can be changed anytime in the Redirect Dashboard.",
-  whiteBackground: "A printed QR code always sits on white, never on a color.",
-  roundedCorners: "Rounded corners up to 2 mm on the code's white field are allowed.",
-  referenceSizes: "Reference sizes: 44 x 44 mm for a QR-forward design, 30 mm for a split tap-and-scan design.",
-  errorCorrection: "Error correction level M minimum.",
-  quietZone: "Quiet zone of 4 modules on every side.",
-};
 
 export const LOGO_RULES = {
   placement:

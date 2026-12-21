@@ -9,6 +9,10 @@ Use this skill to help an organization create print-ready NFC artwork proofs thr
 
 Also searched as: tap discs, tap plates, tap tags, NFC tap discs.
 
+## Use directly in chat
+
+Read the [build-a-tap guide](https://tap.giving/mcp/build-a-tap.md) for the shared design and order instructions. No signup or installation is required. GET https://tap.giving/mcp/http for schemas, then POST JSON to /mcp/http/{name}. Send the actual logo-only artwork with submit_artwork using file.svg or raw image bytes. Never add lettering to the logo. Keep the returned artworkRef through recap and confirmed placement. Give the person invoice.hostedInvoiceUrl when available.
+
 ## Connect
 
 Website: https://tap.giving
@@ -43,7 +47,7 @@ No account, key, or login exists anywhere in this server, at any step. Order sta
 3. Call `get_artwork_spec` for the production geometry of the chosen shape, build the artwork using the delivered examples in get_artwork_spec as references (or page the full delivered set as images with `get_examples`), and send it back with `submit_artwork`.
 4. Part 2 opens with `start_order_intent`: call it with a contact email, first in Ryan's collection order (email, organization name, shipping address and phone, quantity, shape, mounting, link destination). It captures the email through the same public capture endpoint the website uses.
 5. Call `get_order_questions` and ask its questions in the order given, then call `get_recap` to show the person the full order (artwork, quantity, shipping address, exact cost) before anything is locked in.
-6. Call `create_order` with the recap reference: this is the final step, "Email me my invoice and design proof." The order is recorded in the CRM, the full order is emailed to the Tap.Giving team, a Stripe invoice is created and finalized at the quoted total, and the invoice plus the design proof are emailed to the customer. A person pays the hosted invoice when it arrives.
+6. Call `create_order` with the recap reference: this is the final step, "Email me my invoice and design proof." The response reports invoice and proof delivery. A person pays the hosted invoice when it arrives.
 7. Call `get_order_status` with the order's status reference for where an order stands.
 
 ## Tools
@@ -71,7 +75,7 @@ Placing an order (the final step):
 
 | Tool | What it does | Returns |
 | --- | --- | --- |
-| `create_order` | The final step, "Email me my invoice and design proof.": places the order through the same front door a website order takes; the order is recorded in the CRM, the full order is emailed to the Tap.Giving team, a Stripe invoice is created and finalized at the quoted total, and the invoice plus the design proof are emailed to the customer. Idempotent on the caller's idempotency key. Exits: pay now, or lock in this price. | `orderRef`, `statusRef`, `quote`, `exit`, `confirmation`, `orderEmail`, `invoice`, `customerEmail`, `nextStep` |
+| `create_order` | The final step, "Email me my invoice and design proof.": places the order through the same front door a website order takes; The response reports invoice and proof delivery. Idempotent on the caller's idempotency key. Exits: pay now, or lock in this price. | `orderRef`, `statusRef`, `quote`, `exit`, `confirmation`, `orderEmail`, `invoice`, `customerEmail`, `nextStep` |
 
 Status:
 
@@ -126,7 +130,7 @@ There are no keys. No user-facing step in this server requires or offers a key, 
 
 - Design approval stays human: a person approves the final proof by email before production. No tool on this server records or implies an approval.
 - Payment stays human: This server moves no money itself: when an order is placed, Tap.Giving emails the invoice and the design proof, and a person pays the hosted invoice.
-- Production release and the supplier handoff stay human: no tool releases an order to production or touches fulfillment state.
+- Production release stays human: no tool releases an order to production or touches fulfillment state.
 
 Do not tell a person their design is approved, their payment was taken by the server, or their order has shipped unless `get_order_status` says so.
 
@@ -142,7 +146,6 @@ Every tool error returns MCP's standard error content plus a structured object `
 | `manual_exception` | The request needs a person, for example a size other than the two built-ins. | no | Take the human route the message names: Ryan at ryan@tap.giving. |
 | `not_found` | The named record does not exist for the reference presented. Another order's records read as not_found. | no | Check the reference. |
 | `conflict` | State conflict: an idempotency key reused with a different payload, order inputs that differ from the recap, or an already paid order path. `details` names the differing fields. | no | Reconcile against the details. For a genuinely new order, re-run `get_recap` and use a fresh idempotency key. |
-| `stripe_unavailable` | Stripe did not complete the invoice call. | yes | Retry with the same idempotency key; a retry cannot double-mint. |
 | `rate_limited` | Too many calls right now. | yes | Wait, then retry. On `start_order_intent` the contact is not captured until a call succeeds. |
 | `internal` | Something failed on the server side. | yes | Retry. If it persists, reach Ryan at ryan@tap.giving with the message. |
 

@@ -20,7 +20,8 @@ import type { Env } from "./env.ts";
 import { ENDPOINT, GATES, PROTECTED_STRING, REPO_URL, SERVER_DESCRIPTION, SERVER_NAME, STATUS_RECOVERY_LINE } from "./facts.ts";
 import { EXPLAINER_TOPICS, explainerResourceUri, findExplainerTopic } from "./explainer.ts";
 import { PRODUCT_PHOTOS, TOOLS, artworkBytesKey, readArtworkRecord, runTool } from "./tools.ts";
-import { buildTemplateSvg, renderArtworkFileToPng } from "./preview.ts";
+import { handleHttp, json, publicResult } from "./http.ts";
+import { buildTemplateSvg, renderArtworkOnDisc, renderArtworkFileToPng } from "./preview.ts";
 import { buildServerCard } from "./server-card.ts";
 import { ToolError, isRecord } from "./errors.ts";
 import { DETECTED_MEDIA_TYPE } from "./sniff.ts";
@@ -34,13 +35,6 @@ import {
 const PROTOCOL_VERSION = "2025-03-26";
 const UNAUTH_LIMIT = 120; // per IP per 10 minutes, universal: there are no credentials to bypass it
 const INTENT_LIMIT = 10; // per IP per hour, mirroring /api/lead's own cap
-
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-}
 
 async function rateLimit(env: Env, request: Request, toolName: string | null): Promise<boolean> {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -69,6 +63,9 @@ function selfDescription(): string {
     ``,
     `Endpoint: POST ${ENDPOINT} (MCP over Streamable HTTP, JSON-RPC 2.0, stateless).`,
     `Repository: ${REPO_URL}`,
+    ``,
+    `## Build directly in chat`,
+    `Read https://tap.giving/mcp/build-a-tap.md for the complete conversation and upload examples. No install or signup. Plain HTTP clients can GET https://tap.giving/mcp/http and POST JSON arguments to /mcp/http/{name}. Send the artwork as file.svg or upload the file bytes directly.`,
     ``,
     `## Connect`,
     `Paste-ready client config:`,
@@ -318,7 +315,7 @@ async function handleRpc(env: Env, request: Request): Promise<Response> {
       return json({
         jsonrpc: "2.0",
         id,
-        result: { content, structuredContent: result.structured, isError: false },
+        result: { content, structuredContent: publicResult(name, result.structured), isError: false },
       });
     } catch (e) {
       if (e instanceof ToolError) return toolErrorResult(id, e);
@@ -339,6 +336,13 @@ function bytesToBase64(bytes: Uint8Array): string {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === "/mcp/build-a-tap.md" && request.method === "GET") {
+      const skill = findSkillFile(skillUri("build-a-tap"))!;
+      return new Response(skill.file.text, { headers: { "Content-Type": "text/markdown; charset=utf-8" } });
+    }
+    const http = /^\/mcp\/http(?:\/([a-z_]+))?$/.exec(url.pathname);
+    if (http) return handleHttp(env, request, http[1] ?? "", rateLimit);
 
     if (url.pathname === "/mcp" || url.pathname === "/") {
       if (request.method === "GET") {
@@ -412,6 +416,19 @@ export default {
       const headers = { "Content-Type": "image/webp", "Cache-Control": "public, max-age=86400", "Content-Length": String(bytes.length) };
       if (request.method === "HEAD") return new Response(null, { status: 200, headers });
       return new Response(bytes as unknown as BodyInit, { status: 200, headers });
+    }
+
+    // Clip the original using exactly the renderer that made the MCP image.
+    const preview = /^\/mcp\/artwork\/(art_[a-z0-9]+)\/(round|square)\.png$/.exec(url.pathname);
+    if (preview && (request.method === "GET" || request.method === "HEAD")) {
+      const record = await readArtworkRecord(env, preview[1]);
+      const stored = record && await env.MCP_ARTWORK.get(artworkBytesKey(preview[1]), "arrayBuffer");
+      if (!record || !stored) return new Response("not found", { status: 404 });
+      const png = await renderArtworkOnDisc(new Uint8Array(stored), record.detectedType, preview[2] as "round" | "square", url.searchParams.get("mounting") === "screws");
+      if (!png) return new Response("Preview unavailable", { status: 415 });
+      return new Response(request.method === "HEAD" ? null : png as unknown as BodyInit, {
+        headers: { "Content-Type": "image/png", "Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff" },
+      });
     }
 
     // P-12: the print render of a submission: a full-resolution PNG

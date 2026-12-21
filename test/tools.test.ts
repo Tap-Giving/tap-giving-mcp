@@ -897,7 +897,7 @@ test("R2 isolation: a test-lane intent says the capture is real; a test order sa
     email: "pastor.dana@mcptest.org", organizationName: "Cedar Hollow Community Organization", quantityHint: 150,
   }, fetchFn);
   assert.ok(intent.text.includes("this contact capture is real"), "capture honesty in intent text");
-  assert.ok(intent.text.includes("stay out of the production CRM"), "the isolation is named");
+  assert.ok(intent.text.includes("stay separate from live orders"), "the isolation is named");
   const live = await runTool(env, req(), "start_order_intent", {
     email: "pastor.dana@cedarhollowchurch.org", organizationName: "Cedar Hollow Community Organization", quantityHint: 150,
   }, fetchFn);
@@ -1392,4 +1392,96 @@ test("the settled success confirmation stays byte-identical, and only the succes
   for (const variant of [confirmationTextInvoicePending, confirmationTextInvoiceHeld, confirmationTextProofPending, confirmationTextCustomerEmailFailed]) {
     assert.ok(!variant("someone@example.org").includes("are on their way to someone@example.org"), "no partial-state confirmation borrows the settled claim");
   }
+});
+
+test("ordinary HTTP from chat: edit, choose, order once, retrieve status with no internal fields", async t => {
+  const { env } = await makeEnv();
+  const calls: Array<{ url: string; body?: string }> = [];
+  t.mock.method(globalThis, "fetch", stubFetch(calls));
+  setRasterizerForTests(async () => new Uint8Array([1, 2, 3]));
+  t.after(() => setRasterizerForTests(null));
+  const send = async (name: string, args: object, status = 200) => {
+    const res = await worker.fetch(new Request("https://tap.giving/mcp/http/" + name, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(args),
+    }), env);
+    const response = await res.text();
+    assert.equal(res.status, status, response.slice(0, 200));
+    assert.doesNotMatch(response, /invreqKey|invoiceId|in_stub|messageRef|crmExpectation|STEPCAP|msg_stub|mcp-invoke|INVREQ/);
+    return JSON.parse(response);
+  };
+  const read = (url: string) => worker.fetch(new Request(url), env);
+  const index = await (await read("https://tap.giving/mcp/http")).json() as any;
+  assert.deepEqual(index.tools.map((x: any) => x.name), TOOLS.map(x => x.name));
+  assert.equal((await send("get_discovery", {})).chatGuide, index.guide);
+  assert.match((await send("get_artwork_spec", { shape: "round" })).artworkPolicy, /Logo only/);
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 106 106'><circle cx='53' cy='53' r='20'/></svg>";
+  const art = await send("submit_artwork", { shape: "round", file: { svg } });
+  assert.equal(art.sha256, await sha256Hex(svg));
+  assert.equal(await (await read(art.displayUrl)).text(), svg);
+  assert.deepEqual(new Uint8Array(await (await read(art.preview.urls.round)).arrayBuffer()), new Uint8Array([1, 2, 3]));
+  const revised = svg.replace("r='20'", "r='22'");
+  const res = await worker.fetch(new Request("https://tap.giving/mcp/http/submit_artwork?shape=round", {
+    method: "POST", headers: { "Content-Type": "image/svg+xml" }, body: revised,
+  }), env);
+  const selected = await res.json() as any;
+  assert.notEqual(selected.artworkRef, art.artworkRef);
+  assert.equal(await (await read(selected.displayUrl)).text(), revised);
+  assert.equal(calls.length, 0);
+  const { artworkRef } = selected;
+  const contactEmail = "dana@mcptest.org";
+  const organizationName = "North Example";
+  const intent = await send("start_order_intent", { email: contactEmail, organizationName, artworkRef });
+  assert.equal(intent.artworkRef, artworkRef);
+  assert.equal((await send("start_order_intent", { email: contactEmail })).artworkRef, undefined);
+  assert.ok((await send("get_order_questions", {})).questions.length);
+  const quote = await send("get_quote", { quantity: 200, antiMetalCount: 0 });
+  const details = { quantity: 200, antiMetalCount: 0, size: "100mm-round", mounting: "adhesive", shipTo: SHIP_TO,
+    artworkRef, contactEmail, contactName: "Dana", contactPhone: SHIP_TO.phone, linkDestination: "https://example.org/give" };
+  const recap = await send("get_recap", details);
+  assert.equal(recap.artwork.artworkRef, artworkRef);
+  assert.equal(recap.cost.grandTotalCents, quote.grandTotalCents);
+  const place = { ...details, organizationName, recapRef: recap.recapRef, idempotencyKey: "chat-test-order-1" };
+  await send("create_order", { ...place, artworkRef: art.artworkRef }, 409);
+  const order = await send("create_order", place);
+  assert.ok(order.invoice.hostedInvoiceUrl.startsWith("https://"));
+  assert.ok(order.statusRef);
+  const replay = await send("create_order", place);
+  assert.equal(replay.orderRef, order.orderRef);
+  assert.ok(replay.replayed);
+  assert.equal(calls.filter(c => c.body?.includes('"op":"mintOrderInvoice"')).length, 1);
+  const status = await send("get_order_status", { statusRef: order.statusRef });
+  assert.equal(status.invoice.hostedInvoiceUrl, order.invoice.hostedInvoiceUrl);
+  assert.equal(status.design.artworkRef, artworkRef);
+});
+
+test("HTTP and MCP use the same intake checks, skill and rate limits", async () => {
+  const { env, artwork } = await makeEnv();
+  const base = "https://tap.giving/mcp";
+  const guide = await worker.fetch(new Request(base + "/build-a-tap.md"), env);
+  const rpc = async (method: string, params: object) => (await worker.fetch(new Request(base, {
+    method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+  }), env)).json() as Promise<any>;
+  const skill = await rpc("resources/read", { uri: "skill://build-a-tap/SKILL.md" });
+  assert.equal(await guide.text(), skill.result.contents[0].text);
+  const upload = (body: string, type = "application/json") => worker.fetch(new Request(base + "/http/submit_artwork", {
+    method: "POST", headers: { "Content-Type": type }, body,
+  }), env);
+  for (const [body, type] of [
+    ["{"], ["[]"], ["<svg><script/></svg>", "image/svg+xml"], ["x".repeat(5242881), "image/png"],
+    ["not an image", "image/png"], ["test", "text/plain"],
+    [JSON.stringify({ file: { svg: "<svg></svg>", contentBase64: "x" } })],
+    [JSON.stringify({ file: { svg: "<svg></svg>" }, sha256: "0".repeat(64) })],
+  ]) {
+    const response = await upload(body, type);
+    assert.equal(response.status, 400);
+    assert.equal((await response.json() as any).error.code, "invalid_input");
+  }
+  assert.equal(artwork.store.size, 0);
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 106 106'><path d='M0 0L5 5'/></svg>";
+  const args = { file: { svg }, shape: "square" };
+  const result = await rpc("tools/call", { name: "submit_artwork", arguments: args });
+  assert.equal(result.result.structuredContent.sha256, await sha256Hex(svg));
+  await env.MCP_KEYS.put("RL:unknown:" + Math.floor(Date.now() / 600000), "120");
+  assert.equal((await upload(JSON.stringify(args))).status, 429);
+  assert.equal((await rpc("tools/call", { name: "submit_artwork", arguments: args })).result.structuredContent.error.code, "rate_limited");
 });
