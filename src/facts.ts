@@ -354,12 +354,13 @@ export const VERIFY_AGAINST_EXAMPLE = {
   instruction:
     "Before you consider the design done, compare the rendered art against the example direction you chose, " +
     "item by item, and revise the artwork and submit again if it diverges on any item.",
-  checklist: ["layout", "palette", "icon treatment", "type hierarchy", "safe zones", "flat solid background"],
+  checklist: ["layout", "palette", "icon treatment", "type hierarchy within the logo itself (the logo's own type only, never added text)", "safe zones", "flat solid background"],
 };
 export const VERIFY_AGAINST_EXAMPLE_TEXT =
   "Verify against your example before you call the design done: compare the rendered art with the direction " +
-  "you chose, item by item (layout, palette, icon treatment, type hierarchy, safe zones, flat solid " +
-  "background). If it diverges on any item, revise the artwork and submit again.";
+  "you chose, item by item (layout, palette, icon treatment, type hierarchy within the logo itself, safe zones, " +
+  "flat solid background). Type hierarchy means the logo's own type only: disc art is logo-only, so never add " +
+  "text to the disc. If it diverges on any item, revise the artwork and submit again.";
 
 // The 7-day renewing window in plain words (item 6): the window runs
 // from the quote, and a fresh quote renews it. The recap's priceHold

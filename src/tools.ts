@@ -236,8 +236,10 @@ export function exampleEntry(e: DeliveredExample): Record<string, unknown> {
     iconTreatment: e.iconTreatment,
     logoSlot: e.logoSlot,
     reproduction:
-      "Reproduce this direction with the organization's own logo and name: match the layout, the palette " +
-      "(sRGB values of the delivered artwork), the icon treatment, and the logo slot. The example itself is " +
+      "Reproduce this direction with the organization's own logo: match the layout, the palette " +
+      "(sRGB values of the delivered artwork), the icon treatment, and the logo slot. Disc art is logo-only: a " +
+      "wordmark that is part of the organization's own logo is the logo, but leave out any added words a " +
+      "delivered proof shows (tap prompts, captions, headlines, a name set as type). The example itself is " +
       "the named organization's design and is never shipped to a different organization as-is.",
   };
 }

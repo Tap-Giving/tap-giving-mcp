@@ -11,7 +11,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "479church-proof.png",
-    "description": "Navy round, tap wording and signal icon left of a QR code, wordmark along the bottom",
+    "description": "Navy round, tap-signal arcs left of a QR code, the church's own 479CHURCH wordmark logo along the bottom; the added words TAP YOUR PHONE HERE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -23,8 +23,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: tap prompt and signal icon on the left, QR code on the right of a thin divider, organization wordmark centered along the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs on the left, QR code on the right of a thin divider, the organization's own wordmark logo centered along the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -39,7 +39,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "beachside-church-proof.png",
-    "description": "Navy round, TAP TO GIVE wording left of a QR code, logo and name along the bottom",
+    "description": "Navy round, tap-signal arcs left of a QR code, the church's own logo (mark over the BEACHSIDE CHURCH wordmark) along the bottom; the added words TAP TO GIVE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -51,8 +51,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: tap prompt left, QR code right of a thin divider, logo over the organization name centered at the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own logo (mark over its wordmark) centered at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -67,7 +67,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "delivered",
     "source": "brookwood-baptist-church-proof.png",
-    "description": "Deep red round, tap wording left of a QR code, multicolor pinwheel logo over the name at the bottom",
+    "description": "Deep red round, tap-signal arcs left of a QR code, the church's own logo (multicolor pinwheel over the Brookwood Baptist Church wordmark) at the bottom; the added words TAP YOUR PHONE HERE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -79,8 +79,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: tap prompt left, QR code right, logo and name centered at the bottom; small dashed circles mark the screw-hole positions",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own logo (pinwheel over its wordmark) centered at the bottom; small dashed circles mark the screw-hole positions",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -95,7 +95,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "canvas-church-proof.png",
-    "description": "Deep red round with a CONNECT WITH US headline, tap wording left of a QR code, logo at the bottom",
+    "description": "Deep red round, tap-signal arcs left of a QR code, the church's own logo (C mark beside the Canvas Church wordmark) at the bottom; the added words on this proof (TAP YOUR PHONE HERE and the SCAN TO GIVE caption) are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -107,8 +107,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Headline across the top, split middle (tap prompt left, QR code right), logo and name centered at the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own logo (C mark with its wordmark) at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -123,7 +123,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "center-point-church-proof.png",
-    "description": "Bright red round, big TAP YOUR PHONE HERE type on the right, phone-in-hand line icon on the left, small QR code below",
+    "description": "Bright red round, the church's own pin logo at top center, a line icon of a hand holding a phone on the left, a small QR code lower center; the large added words TAP YOUR PHONE HERE and OR SCAN QR CODE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -135,7 +135,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Type-led layout: large stacked headline right, line icon of a hand holding a phone left, pin logo at top center, small QR code under the headline",
+    "layout": "Icon-led layout: the organization's own pin logo at top center, line icon of a hand holding a phone on the left, small QR code at the bottom center; the large stacked words on the right of this proof are added text, not logo",
     "iconTreatment": "White outline icon of a hand holding a phone with signal arcs",
     "logoSlot": {
       "position": "top center",
@@ -151,7 +151,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "delivered",
     "source": "cornerstone-fellowship/9e18334a/proof.png",
-    "description": "Charcoal round, tap wording left of a QR code, small church logo and name at the bottom",
+    "description": "Charcoal round, tap-signal arcs left of a QR code, the church's own logo (small church icon beside the CORNERSTONE FELLOWSHIP wordmark) at the bottom; the added words TAP YOUR PHONE HERE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -163,8 +163,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: tap prompt left, QR code right of a thin divider, logo and name at the bottom left of center",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own logo (icon with its wordmark) at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -179,7 +179,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "faith-baptist-church-canoga-park-proof.png",
-    "description": "Blue round, big TAP HERE type with a phone icon, and a Giving / Events / Connect list with small icons",
+    "description": "Blue round, phone outline icon with signal arcs and three small round icons (heart, calendar, people); this proof carries no organization logo, and its added words (TAP HERE, GIVING, EVENTS, CONNECT) are not a logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -191,10 +191,10 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Type-led layout: large TAP HERE headline top left, phone outline icon top right, icon list (heart, calendar, people) down the left",
-    "iconTreatment": "Phone outline icon with signal arcs; small round icons beside each list item",
+    "layout": "Icon layout: phone outline icon with signal arcs top right, a column of three small round icons down the left; no logo on this proof",
+    "iconTreatment": "Phone outline icon with signal arcs; small round icons (heart, calendar, people) down the left",
     "logoSlot": {
-      "position": "no separate logo; the organization name is set in type",
+      "position": "no logo on this proof; with no logo, hand the organization name to the Tap.Giving team instead of setting it as text",
       "maxWidthMm": 44,
       "maxHeightMm": 20,
       "clearSpaceMm": 5,
@@ -207,7 +207,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "delivered",
     "source": "family-church-proof.png",
-    "description": "Cream round, QR code left, dotted-circle mark right, SCAN TO CONNECT / TAP TO GIVE wording below",
+    "description": "Cream round, QR code left of the church's own green dotted-circle mark logo; the added words SCAN TO CONNECT / TAP TO GIVE below are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -219,10 +219,10 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Light layout: QR code on the left, green dotted-circle mark on the right, two lines of dark wording centered below",
+    "layout": "Light layout: QR code on the left, the organization's own green dotted-circle mark logo on the right of a thin divider",
     "iconTreatment": "Dotted-circle mark in green; QR code carries no icon treatment",
     "logoSlot": {
-      "position": "no separate logo; wording is set in type below the mark",
+      "position": "right of the QR code; the dotted-circle mark is the logo, with no wording set below it",
       "maxWidthMm": 44,
       "maxHeightMm": 20,
       "clearSpaceMm": 5,
@@ -235,7 +235,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "good-news-bible-chapel-proof.png",
-    "description": "Navy round, TAP OR SCAN TO GIVE wording left of a QR code, GNBC monogram at the bottom",
+    "description": "Navy round, tap-signal arcs left of a QR code, the church's own boxed GNBC monogram logo at the bottom; the added words on this proof (TAP OR SCAN TO GIVE and the TAP TO SCAN caption) are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -247,8 +247,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: stacked tap wording left, QR code right with a TAP TO SCAN caption, boxed monogram centered at the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own boxed monogram logo centered at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -263,7 +263,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "hutto-bible-church-proof.png",
-    "description": "White round, black tap wording left of a QR code, logo at the top, GIVE / CONNECT / MORE wording below",
+    "description": "White round, the church's own logo (cross mark over the HUTTO BIBLE CHURCH wordmark) at the top, black tap-signal arcs left of a QR code; the added words TAP YOUR PHONE HERE and GIVE / CONNECT / MORE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -275,8 +275,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Light centered layout: logo at top center, split middle (tap prompt left, QR code right), stacked action words below",
-    "iconTreatment": "Black tap-signal arcs beside the tap wording",
+    "layout": "Light centered layout: the organization's own logo at top center, split middle (tap-signal arcs left, QR code right of a thin divider)",
+    "iconTreatment": "Black tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "top center",
       "maxWidthMm": 44,
@@ -291,7 +291,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "delivered",
     "source": "lakewood-park-baptist-church-proof.svg",
-    "description": "Navy round, stacked TAP YOUR PHONE HERE wording on the left, QR code on the right, logo artwork along the bottom",
+    "description": "Navy round, tap-signal arcs left of a QR code, the church's own Lakewood Park logo along the bottom; the added words TAP YOUR PHONE HERE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -303,8 +303,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: stacked tap wording left, QR code right, logo set in paths along the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own logo set in paths along the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -319,7 +319,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "legacy-childrens-foundation-proof.png",
-    "description": "Navy round, gold Tap to Ignite a Future headline, big gold signal icon in the middle, logo at the bottom",
+    "description": "Navy round, big gold tap-signal arcs in the middle, the foundation's own logo (LEGACY CHILDREN'S FOUNDATION wordmark with a graduation-cap mark) at the bottom; the added gold headline Tap to Ignite a Future is not part of the logo, so leave it out",
     "size": "100 mm",
     "palette": [
       {
@@ -331,7 +331,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Centered layout: gold headline across the top, large signal icon in the center, logo and name with a graduation-cap mark at the bottom",
+    "layout": "Centered layout: large signal icon in the center, the organization's own logo (wordmark with graduation-cap mark) at the bottom",
     "iconTreatment": "Large gold tap-signal arcs in the center",
     "logoSlot": {
       "position": "bottom center",
@@ -347,7 +347,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "square",
     "stage": "shipped",
     "source": "lincoln-heights-proof.png",
-    "description": "Charcoal square, TAP TO GIVE headline across the top, big signal icon and QR code in the middle, logo at the bottom",
+    "description": "Charcoal square, tap-signal arcs left of a QR code, the church's own logo (mark beside the Lincoln Heights Christian Church wordmark) at the bottom; the added words on this proof (TAP YOUR PHONE HERE and the SCAN TO GIVE caption) are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -359,8 +359,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Square layout: headline across the top, split middle (large signal icon left, QR code right), logo and name at the bottom left",
-    "iconTreatment": "Large white tap-signal arcs on the left",
+    "layout": "Square split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own logo at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom left",
       "maxWidthMm": 44,
@@ -375,7 +375,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "new-day-church-mhc-proof.png",
-    "description": "Navy round, tap wording left of a QR code, circled ND logo and name at the bottom",
+    "description": "Navy round, tap-signal arcs left of a QR code, the church's own logo (circled ND mark beside the NEW DAY CHURCH MHC wordmark) at the bottom; the added words TAP YOUR PHONE HERE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -387,8 +387,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: tap prompt left, QR code right, logo and name centered at the bottom; small dashed circles mark the screw-hole positions",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own logo centered at the bottom; small dashed circles mark the screw-hole positions",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -403,7 +403,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "paradise-valley-christian-church-proof.png",
-    "description": "Charcoal round, organization name across the top, tap wording left of a QR code, TAP TO CONNECT pill along the bottom",
+    "description": "Charcoal round, tap-signal arcs left of a QR code, an outlined pill with a small signal icon along the bottom; this proof carries no logo, and its added words (the church name set in type across the top, TAP YOUR DEVICE HERE, TAP TO CONNECT) are not a logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -415,10 +415,10 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Name across the top, split middle (tap prompt left, QR code right), outlined pill with a small signal icon along the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording and inside the bottom pill",
+    "layout": "Split middle (tap-signal arcs left, QR code right of a thin divider), outlined pill with a small signal icon along the bottom; no logo on this proof",
+    "iconTreatment": "White tap-signal arcs left of the divider and inside the bottom pill",
     "logoSlot": {
-      "position": "top center (name set in type)",
+      "position": "top center; this proof set the name as type there instead of a logo, which the logo-only rule does not allow: use the organization's own logo, or with no logo hand the name to the Tap.Giving team",
       "maxWidthMm": 44,
       "maxHeightMm": 20,
       "clearSpaceMm": 5,
@@ -431,7 +431,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "redemption-city-church-proof.png",
-    "description": "White round, black tap wording left of a QR code, striped R mark at the bottom",
+    "description": "White round, black tap-signal arcs left of a QR code, the church's own striped R mark logo at the bottom; the added words TAP YOUR PHONE HERE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -443,8 +443,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Light split layout: tap prompt left, QR code right of a thin divider, striped monogram centered at the bottom",
-    "iconTreatment": "Black tap-signal arcs beside the tap wording",
+    "layout": "Light split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own striped monogram logo centered at the bottom",
+    "iconTreatment": "Black tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -459,7 +459,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "south-daytona-christian-church/ffa1683a/proof.png",
-    "description": "Black round, tap wording left of a QR code with a TAP TO SCAN caption, crosshair mark at the bottom",
+    "description": "Black round, tap-signal arcs left of a QR code, the church's own crosshair mark logo at the bottom; the added words on this proof (TAP YOUR PHONE HERE and the TAP TO SCAN caption) are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -471,8 +471,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: tap prompt left, QR code right, crosshair mark centered at the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own crosshair mark logo centered at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -487,7 +487,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "square",
     "stage": "shipped",
     "source": "st-andrews-episcopal-church-proof.png",
-    "description": "Deep red square, tap wording left of a QR code, compass seal over a serif name at the bottom",
+    "description": "Deep red square, tap-signal arcs left of a QR code, the church's own logo (compass seal over the serif ST. ANDREW'S EPISCOPAL CHURCH wordmark) at the bottom; the added words TAP YOUR PHONE HERE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -499,8 +499,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Square split layout: tap prompt left, QR code right, round seal over the serif organization name centered at the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Square split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own logo (round seal over its serif wordmark) centered at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -515,7 +515,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "st-chrysostoms-episcopal-church-proof.png",
-    "description": "Royal blue round, tap wording left of a QR code, white arched-window mark at the bottom",
+    "description": "Royal blue round, tap-signal arcs left of a QR code, the church's own white arched-window mark logo at the bottom; the added words TAP YOUR PHONE HERE! are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -527,8 +527,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: tap prompt left, QR code right of a thin divider, arched-window mark centered at the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own arched-window mark logo centered at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -543,7 +543,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "st-martin-s-episcopal-church-houston-tx-proof.png",
-    "description": "Slate blue round, gold Join. Connect. Give. wording and a QR code, gold cross over the name at the bottom",
+    "description": "Slate blue round, tap-signal arcs left of a QR code, the church's own logo (gold cross over the St. Martin's Episcopal Church wordmark) at the bottom; the added words on this proof (TAP YOUR PHONE HERE and the SCAN TO GIVE caption) are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -555,8 +555,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: gold stacked wording left, QR code right, gold cross over the name centered at the bottom",
-    "iconTreatment": "Gold tap-signal arcs beside the wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own logo (gold cross over its wordmark) centered at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -571,7 +571,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "the-kings-church-proof.png",
-    "description": "Navy round, tap wording left of a QR code, crown over a script name at the bottom",
+    "description": "Navy round, tap-signal arcs left of a QR code, the church's own logo (crown over the script The King's Church wordmark) at the bottom; the added words TAP YOUR PHONE HERE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -583,8 +583,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: tap prompt left, QR code right of a thin divider, crown and script name centered at the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own logo (crown over its script wordmark) centered at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -599,7 +599,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "tcm-proof.png",
-    "description": "Navy round, tap wording left of a QR code, circled R mark at the bottom",
+    "description": "Navy round, tap-signal arcs left of a QR code, the ministry's own circled R mark logo at the bottom; the added words TAP YOUR PHONE HERE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -611,8 +611,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: tap prompt left, QR code right of a thin divider, large circled letter mark centered at the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own large circled letter mark logo centered at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -627,7 +627,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "trinity-episcopal-church-proof.png",
-    "description": "Navy round, TAP / SCAN / GIVE wording left of a QR code, round seal at the bottom",
+    "description": "Navy round, tap-signal arcs left of a QR code, the church's own round seal logo at the bottom; the added words TAP / SCAN / GIVE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -639,8 +639,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: stacked tap wording left, QR code right, round seal centered at the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own round seal logo centered at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -655,7 +655,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "victory-fellowship-church-black-proof.png",
-    "description": "Black round, tap wording left of a QR code, cross and VFC mark at the bottom",
+    "description": "Black round, tap-signal arcs left of a QR code, the church's own cross and VFC mark logo at the bottom; the added words TAP YOUR PHONE HERE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -667,8 +667,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: tap prompt left, QR code right of a thin divider, cross monogram centered at the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own cross monogram logo centered at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -683,7 +683,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "village-baptist-church-proof.png",
-    "description": "Navy round, TAP YOUR PHONE HERE headline across the top, big signal icon in the middle, logo at the bottom",
+    "description": "Navy round, big tap-signal arcs in the middle, the church's own logo (multicolor window mark beside the VILLAGE BAPTIST CHURCH wordmark) at the bottom; the added headline TAP YOUR PHONE HERE across the top is not part of the logo, so leave it out",
     "size": "100 mm",
     "palette": [
       {
@@ -695,7 +695,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Centered layout: headline across the top, large signal icon in the center, multicolor window logo and name at the bottom",
+    "layout": "Centered layout: large signal icon in the center, the organization's own logo (multicolor window mark with its wordmark) at the bottom",
     "iconTreatment": "Large white tap-signal arcs in the center",
     "logoSlot": {
       "position": "bottom center",
@@ -711,7 +711,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "visible-church-proof.png",
-    "description": "Navy round, tap wording left of a QR code, script wordmark along the bottom",
+    "description": "Navy round, tap-signal arcs left of a QR code, the church's own script Visible Church wordmark logo along the bottom; the added words TAP YOUR PHONE HERE are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -723,8 +723,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: tap prompt left, QR code right of a thin divider, script wordmark centered at the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own script wordmark logo centered at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
@@ -739,7 +739,7 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
     "shape": "round",
     "stage": "shipped",
     "source": "west-end-baptist-church-proof.png",
-    "description": "Teal round, tap wording left of a QR code with a TAP TO SCAN caption, script name at the bottom",
+    "description": "Teal round, tap-signal arcs left of a QR code, the church's own script West End Baptist Church wordmark logo at the bottom; the added words on this proof (TAP YOUR PHONE HERE and the TAP TO SCAN caption) are not part of the logo, so leave them out",
     "size": "100 mm",
     "palette": [
       {
@@ -751,8 +751,8 @@ export const EXAMPLES_INDEX: DeliveredExample[] = [
         "role": "artwork and type"
       }
     ],
-    "layout": "Split layout: tap prompt left, QR code right, script name centered at the bottom",
-    "iconTreatment": "White tap-signal arcs beside the tap wording",
+    "layout": "Split layout: tap-signal arcs left, QR code right of a thin divider, the organization's own script wordmark logo centered at the bottom",
+    "iconTreatment": "White tap-signal arcs left of the divider",
     "logoSlot": {
       "position": "bottom center",
       "maxWidthMm": 44,
