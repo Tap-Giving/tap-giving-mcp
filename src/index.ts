@@ -1,7 +1,9 @@
 // tap-mcp: the Tap.Giving MCP server, "NFC Tap Builder by Tap.Giving".
 //
 // MCP over Streamable HTTP, JSON-RPC 2.0, stateless per request.
-// Implements initialize, tools/list, tools/call. Notifications are
+// Implements initialize, tools/list, tools/call, resources, prompts,
+// and the Skills over MCP extension (skills/list, skills/get, with
+// skill files served through resources/read; src/skills.ts). Notifications are
 // accepted and ignored. The endpoint is POST https://tap.giving/mcp;
 // a plain GET on it returns the human-and-agent readable
 // self-description, GET /mcp/artwork/<ref> serves stored submission
@@ -24,6 +26,10 @@ import { ToolError, isRecord } from "./errors.ts";
 import { DETECTED_MEDIA_TYPE } from "./sniff.ts";
 import { EXAMPLES_INDEX } from "./examples-data.ts";
 import { PHOTOS_INDEX } from "./photos-data.ts";
+import {
+  SKILLS_CACHE_SCOPE, SKILLS_EXTENSION_ID, SKILLS_INSTRUCTIONS_POINTER, SKILLS_TTL_MS,
+  findSkillFile, getSkillEntry, listSkillEntries, skillResourceListing, skillUri,
+} from "./skills.ts";
 
 const PROTOCOL_VERSION = "2025-03-26";
 const UNAUTH_LIMIT = 120; // per IP per 10 minutes, universal: there are no credentials to bypass it
@@ -85,6 +91,9 @@ function selfDescription(): string {
     `## Explainer`,
     `Resources (tapgiving://explainer/<topic>) explain how it works and where you are: how-it-works, what-a-tap-disc-does, nfc-vs-qr, the-two-phases, after-you-order, materials-and-care. The prompt explain_where_i_am answers a stuck user with the step they are on.`,
     ``,
+    `## Skill`,
+    `Skills over MCP (${SKILLS_EXTENSION_ID}): skills/list and skills/get describe the build-a-tap playbook, and resources/read serves it at ${skillUri("build-a-tap")}.`,
+    ``,
     `## Access`,
     `There are no credentials on this server. Submitted artwork is fetchable at its capability URL (/mcp/artwork/<ref>, and the same address with .png on the end for the print render): the artwork reference itself is the capability, within 30 days of submission. Order status is read with get_order_status and the order's status reference, shown at placement and carried in the invoice email; if it cannot be found, email hello@tap.giving from the order email and the team re-sends it.`,
     ``,
@@ -142,9 +151,11 @@ async function handleRpc(env: Env, request: Request): Promise<Response> {
       id,
       result: {
         protocolVersion: clientVersion,
-        capabilities: { tools: {}, resources: {}, prompts: {} },
+        // The Skills extension rides beside the resources capability
+        // it depends on (skill files are served through resources/read).
+        capabilities: { tools: {}, resources: {}, prompts: {}, extensions: { [SKILLS_EXTENSION_ID]: {} } },
         serverInfo: { name: SERVER_NAME, title: SERVER_NAME, version: "1.0.0" },
-        instructions: SERVER_DESCRIPTION,
+        instructions: SERVER_DESCRIPTION + " " + SKILLS_INSTRUCTIONS_POINTER,
       },
     });
   }
@@ -154,12 +165,15 @@ async function handleRpc(env: Env, request: Request): Promise<Response> {
       jsonrpc: "2.0",
       id,
       result: {
-        resources: EXPLAINER_TOPICS.map((t) => ({
-          uri: explainerResourceUri(t.slug),
-          name: t.title,
-          description: `Explainer: ${t.title}.`,
-          mimeType: "text/plain",
-        })),
+        resources: [
+          ...EXPLAINER_TOPICS.map((t) => ({
+            uri: explainerResourceUri(t.slug),
+            name: t.title,
+            description: `Explainer: ${t.title}.`,
+            mimeType: "text/plain",
+          })),
+          ...skillResourceListing(),
+        ],
       },
     });
   }
@@ -167,14 +181,51 @@ async function handleRpc(env: Env, request: Request): Promise<Response> {
   if (method === "resources/read") {
     const params = isRecord(body.params) ? body.params : {};
     const uri = typeof params.uri === "string" ? params.uri : "";
+    const skillFile = findSkillFile(uri);
+    if (skillFile) {
+      // The file's exact bytes as text: the digest and size in the
+      // skill's manifest cover these same UTF-8 bytes.
+      return json({
+        jsonrpc: "2.0",
+        id,
+        result: {
+          resultType: "complete",
+          contents: [{ uri, mimeType: skillFile.file.mimeType, text: skillFile.file.text }],
+          ttlMs: SKILLS_TTL_MS,
+          cacheScope: SKILLS_CACHE_SCOPE,
+        },
+      });
+    }
     const topic = findExplainerTopic(uri);
-    if (!topic) return rpcError(id, -32602, `Unknown resource: ${uri}. Resources live under tapgiving://explainer/<topic>.`);
+    if (!topic) return rpcError(id, -32602, `Unknown resource: ${uri}. Resources live under tapgiving://explainer/<topic> and skill://<skill>/<file>.`);
     return json({
       jsonrpc: "2.0",
       id,
       result: {
         contents: [{ uri, mimeType: "text/plain", text: `# ${topic.title}\n\n${topic.body}` }],
       },
+    });
+  }
+
+  // Skills over MCP (SEP-2640). One page holds every skill, so no
+  // cursor is ever issued.
+  if (method === "skills/list") {
+    return json({
+      jsonrpc: "2.0",
+      id,
+      result: { resultType: "complete", skills: listSkillEntries(), ttlMs: SKILLS_TTL_MS, cacheScope: SKILLS_CACHE_SCOPE },
+    });
+  }
+
+  if (method === "skills/get") {
+    const params = isRecord(body.params) ? body.params : {};
+    const uri = typeof params.uri === "string" ? params.uri : "";
+    const skill = getSkillEntry(uri);
+    if (!skill) return rpcError(id, -32602, `No skill is served at ${uri || "(no uri given)"}. Skills are listed by skills/list.`);
+    return json({
+      jsonrpc: "2.0",
+      id,
+      result: { resultType: "complete", skill, ttlMs: SKILLS_TTL_MS, cacheScope: SKILLS_CACHE_SCOPE },
     });
   }
 
@@ -276,7 +327,7 @@ async function handleRpc(env: Env, request: Request): Promise<Response> {
     }
   }
 
-  return rpcError(id, -32601, `Method not found: ${method}. This server implements initialize, tools/list, tools/call, resources/list, resources/read, prompts/list, and prompts/get.`);
+  return rpcError(id, -32601, `Method not found: ${method}. This server implements initialize, tools/list, tools/call, resources/list, resources/read, prompts/list, prompts/get, skills/list, and skills/get.`);
 }
 
 function bytesToBase64(bytes: Uint8Array): string {

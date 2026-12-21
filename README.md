@@ -84,6 +84,23 @@ This server moves no money itself: when an order is placed, Tap.Giving emails th
 | `create_order` | The final step, "Email me my invoice and design proof.": places the order (recorded in the CRM, the full order emailed to the Tap.Giving team), a Stripe invoice is created and finalized at the quoted total, and the invoice plus the design proof are emailed to the customer. | readOnlyHint: false, idempotentHint: true | order reference, `statusRef`, step outcomes |
 | `get_order_status` | Where an order stands, read with the order's `statusRef` (a capability issued at placement; only its hash is stored): stage, invoice state, fulfillment and tracking, quantity, and the order's own artwork preview. | readOnlyHint: true, idempotentHint: true | status block with image |
 
+## Skill (Skills over MCP)
+
+The server also publishes one skill, `build-a-tap`: the end-to-end
+playbook for taking an organization from first interest to a finished
+tap design and order, using the tools above in order. It follows the
+Skills over MCP extension (`io.modelcontextprotocol/skills`): the
+`initialize` capabilities declare the extension beside `resources`,
+`skills/list` and `skills/get` return the entry (its frontmatter and a
+manifest of every file with its SHA-256 digest and byte size), and
+`resources/read` serves the file at `skill://build-a-tap/SKILL.md`. A
+client sees the name and description first and loads the body only
+when the task calls for it.
+
+The source is [`skills/build-a-tap/SKILL.md`](skills/build-a-tap/SKILL.md).
+After editing it, run `npm run skills` to regenerate
+`src/skills-data.ts`; `test/skills.test.ts` fails if the two disagree.
+
 ## Worked example
 
 One full pass through the journey, captured from the live server
