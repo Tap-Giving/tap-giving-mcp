@@ -394,3 +394,58 @@ test("visual standard: status shows the submitted artwork labeled; an artwork-le
   assert.equal((status2.structured as unknown as { design: { state?: string } }).design.state, "not-attached", "the design block states not-attached where the order carries no artwork");
   assert.ok(status2.text.includes("proof"), "the text still points at the emailed proof");
 });
+
+// ─── Astra rank 17 (2026-12-23): one normalized shielding count ─────
+// get_quote caps shielding at the disc count; the recap, the stored
+// order, the website door record, and every downstream call must carry
+// that same capped count, so the invoice seat's own total agrees with
+// the quote. The recap names the cap before anything is placed.
+test("rank 17: 100 discs with 101 shielding carry 100 end to end, explained at the recap", async () => {
+  const { env } = await makeEnv();
+  const calls: Captured[] = [];
+  const fetchFn = dispatchFetch(calls);
+  const artworkRef = await submitSvg(env, fetchFn);
+  const intent = await runTool(env, req(), "start_order_intent", {
+    organizationName: "Shield Cap Church", email: "pastor@shieldcaptest.org", note: "rank 17 fixture",
+  }, fetchFn);
+  const flow = {
+    quantity: 100, size: "100mm-round", mounting: "adhesive", antiMetalCount: 101,
+    linkDestination: "https://shieldcaptest.org/give", artworkRef,
+    contactEmail: "pastor@shieldcaptest.org", shipTo: SHIP_TO,
+  };
+  const quote = await runTool(env, req(), "get_quote", { quantity: 100, antiMetalCount: 101 }, fetchFn);
+  const recap = await runTool(env, req(), "get_recap", flow, fetchFn);
+  assert.equal(recap.structured.antiMetalCount, 100, "the recap shows the capped count");
+  assert.match(JSON.stringify(recap.structured), /\(101\) is more than the 100 discs ordered, so it is set to 100/, "the recap explains the cap before placement");
+  assert.equal((recap.structured.cost as { grandTotalCents: number }).grandTotalCents, (quote.structured as { grandTotalCents: number }).grandTotalCents);
+  const order = await runTool(env, req(), "create_order", {
+    ...flow, contactName: "Pat Pastor", contactPhone: "+17135550199",
+    recapRef: recap.structured.recapRef as string, intentRef: intent.structured.intentRef as string,
+    exit: "pay_now", idempotencyKey: "rank17-shield-cap-0001",
+  }, fetchFn);
+  assert.ok(order.structured.orderRef, JSON.stringify(order.structured).slice(0, 300));
+  const seen: unknown[] = [];
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (v && typeof v === "object") {
+      for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+        if (k === "antiMetalCount" || k === "antiMetal") seen.push(x);
+        walk(x);
+      }
+    }
+  };
+  for (const c of calls) { try { walk(JSON.parse(c.body ?? "null")); } catch { /* non-JSON body */ } }
+  assert.ok(seen.length > 0, "a downstream call carried the shielding count");
+  assert.ok(seen.every((x) => x === 100), `every downstream count is the capped 100: ${JSON.stringify(seen)}`);
+});
+
+test("rank 17: get_recap and create_order refuse a fractional quantity or shielding count", async () => {
+  const { env } = await makeEnv();
+  const fetchFn = dispatchFetch([]);
+  for (const over of [{ quantity: 200.5 }, { quantity: "200" }, { antiMetalCount: 1.5 }]) {
+    const r = await runTool(env, req(), "get_recap", {
+      quantity: 200, size: "100mm-round", mounting: "adhesive", shipTo: SHIP_TO, ...over,
+    }, fetchFn).catch((e: Error) => ({ error: e.message }));
+    assert.ok("error" in r || (r as { isError?: boolean }).isError, JSON.stringify(over));
+  }
+});

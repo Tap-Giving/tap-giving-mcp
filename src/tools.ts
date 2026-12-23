@@ -1699,6 +1699,13 @@ async function toolGetRecap(ctx: Ctx, args: Record<string, unknown>): Promise<To
       ...(contactPhoneIn ? { contactPhone: contactPhoneIn } : {}),
     },
     quantity: inputs.quantity,
+    ...(inputs.antiMetalCount !== undefined ? { antiMetalCount: inputs.antiMetalCount } : {}),
+    ...(inputs.antiMetalRequested !== undefined ? {
+      shielding: {
+        count: inputs.antiMetalCount, requested: inputs.antiMetalRequested, capped: true,
+        note: `The shielding count asked for (${inputs.antiMetalRequested}) is more than the ${inputs.quantity} discs ordered, so it is set to ${inputs.antiMetalCount}, one per disc; that is the count quoted, invoiced, and printed. Change the quantity first if more discs are needed.`,
+      },
+    } : {}),
     size: inputs.size,
     mounting: inputs.mounting,
     shipTo: inputs.shipTo,
@@ -1863,10 +1870,16 @@ async function validateOrderShape(ctx: Ctx, args: Record<string, unknown>, opts?
   if (mounting !== "adhesive" && mounting !== "screws") {
     throw invalidInput(`mounting must be "adhesive" or "screws".`);
   }
-  const antiMetalCount = optInt(args, "antiMetalCount");
-  if (antiMetalCount !== undefined && antiMetalCount < 0) {
+  const antiMetalRequested = optInt(args, "antiMetalCount");
+  if (antiMetalRequested !== undefined && antiMetalRequested < 0) {
     throw invalidInput("antiMetalCount must be 0 or more; omit it when unknown.");
   }
+  // One normalized count (Astra rank 17, 2026-12-23): get_quote caps
+  // shielding at the disc count, so the recap, the stored order, the
+  // website door record, and the invoice seat all carry that same
+  // capped count; the invoice seat's independent total then agrees
+  // with the quote. The excess request is reported at the recap.
+  const antiMetalCount = antiMetalRequested !== undefined ? Math.min(antiMetalRequested, quantity) : undefined;
   const shipToRaw = args.shipTo;
   if (!isRecord(shipToRaw)) throw invalidInput("shipTo is required: {name, street, city, state, postalCode, country, phone}.");
   const shipTo: Record<string, string> = {};
@@ -1895,6 +1908,7 @@ async function validateOrderShape(ctx: Ctx, args: Record<string, unknown>, opts?
   return {
     quantity, size, mounting,
     ...(antiMetalCount !== undefined ? { antiMetalCount } : {}),
+    ...(antiMetalRequested !== undefined && antiMetalRequested > quantity ? { antiMetalRequested } : {}),
     shipTo,
     ...(contactEmail ? { contactEmail } : {}),
     ...(linkDestination ? { linkDestination } : {}),
