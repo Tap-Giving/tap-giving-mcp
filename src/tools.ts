@@ -14,7 +14,7 @@ import {
   PLAIN_NFC_LINE, QR_CONDITIONAL_LINE, VERSUS_PRINTED_CODES_LINE, DURABILITY_LINE, MOUNTING_SURFACE_GUIDE,
   METAL_SURFACE_AID, STATUS_RECOVERY_LINE,
   PROTECTED_STRING, confirmationText, confirmationTextInvoicePending, confirmationTextInvoiceHeld, confirmationTextProofPending, confirmationTextCustomerEmailFailed, DESIGN_SHAPES, DESIGN_SHAPES_NOTE, COLOR_SPACE_STATEMENT,
-  AGENT_PDF_CHECKLIST, LOGO_RULES, GEOMETRY_GLOSSARY,
+  AGENT_PDF_CHECKLIST, LOGO_RULES, GEOMETRY_GLOSSARY, EXAMPLE_ARTWORK_POLICY,
   VERIFY_AGAINST_EXAMPLE, VERIFY_AGAINST_EXAMPLE_TEXT, DASHBOARD_LOGIN_URL, dashboardSignInLine, DESTINATION_BEFORE_ARRIVAL_LINE } from "./facts.ts";
 import { EXPLAINER_TOPICS, explainerResourceUri } from "./explainer.ts";
 import { PRICING_TIERS } from "./pricing.ts";
@@ -236,11 +236,12 @@ export function exampleEntry(e: DeliveredExample): Record<string, unknown> {
     iconTreatment: e.iconTreatment,
     logoSlot: e.logoSlot,
     reproduction:
-      "Reproduce this direction with the organization's own logo: match the layout, the palette " +
-      "(sRGB values of the delivered artwork), the icon treatment, and the logo slot. Disc art is logo-only: a " +
-      "wordmark that is part of the organization's own logo is the logo, but leave out any added words a " +
-      "delivered proof shows (tap prompts, captions, headlines, a name set as type). The example itself is " +
-      "the named organization's design and is never shipped to a different organization as-is.",
+      "Use this example only for palette, background, logo placement, logo scale, and general balance. " +
+      "Do not copy its QR code, divider, tap prompt, captions, or icon slots, and do not match its type " +
+      "hierarchy or layout slots. Logo-only governs: disc art is logo-only, and a wordmark inside the " +
+      "organization's own logo is part of the logo. The example itself is the named organization's design and is never shipped to a " +
+      "different organization as-is. If the customer explicitly wants tap wording or a QR code, route that " +
+      "as a team design exception instead of adding it to agent-submitted artwork.",
   };
 }
 
@@ -349,7 +350,7 @@ function artworkSpecObject(shape?: string): Record<string, unknown> {
     designShapesNote: DESIGN_SHAPES_NOTE,
     colorSpace: COLOR_SPACE_STATEMENT,
     agentPdfChecklist: AGENT_PDF_CHECKLIST,
-    artworkPolicy: "Logo only. Never add text, labels or a QR code. The logo may contain its own wordmark.",
+    artworkPolicy: EXAMPLE_ARTWORK_POLICY,
     logoRules: LOGO_RULES,
     glossary: GEOMETRY_GLOSSARY,
     explainerResources: EXPLAINER_TOPICS.map((t) => ({ uri: explainerResourceUri(t.slug), title: t.title })),
@@ -379,7 +380,8 @@ function artworkSpecObject(shape?: string): Record<string, unknown> {
     examplesNote:
       "Real designs Tap.Giving produced and delivered to the named organizations (shipped or delivered orders), shown as examples of finished work. " +
       "An example is that organization's own design: it is never shipped to a different organization as-is. The person picks an example as a design reference; " +
-      "the choice travels with the spec as chosenExampleRef and the agent composes original artwork for the organization it is working with.",
+      "the choice travels with the spec as chosenExampleRef and the agent composes original artwork for the organization it is working with. " +
+      EXAMPLE_ARTWORK_POLICY,
     explainerPhotos: explainerPhotos(),
     explainerNote:
       "Labeled photos from the Tap.Giving website library: discs mounted on pews and chair backs, the tap in use, and the mounting options up close. " +
@@ -616,7 +618,7 @@ async function toolGetDiscovery(_ctx: Ctx, args: Record<string, unknown>): Promi
     `How it works: the design path first`,
     `1. Start with the shape, round or square.`,
     `2. Get the artwork spec and the design directions for that shape from get_artwork_spec. ${finishedExamplesPointer()}`,
-    `3. Build the artwork from a direction with your own tools, adding the organization's logo or name.`,
+    `3. Build logo-only artwork with your own tools, using the organization's own logo. Use a delivered example only for palette, background, logo placement, logo scale, and general balance; do not copy its QR code, divider, tap prompt, captions, or icon slots. With no logo, the team designs from the organization name by email.`,
     DESIGNED_FOR_YOU_LINE,
     `4. Submit the finished file with submit_artwork and see it on the disc as a proof. The artwork is yours from here: take it to any printer, or order the discs from Tap.Giving.`,
     `5. Optional, only if you want the discs made: get the binding quote from get_quote.`,
@@ -858,11 +860,11 @@ async function toolGetArtworkSpec(ctx: Ctx, args: Record<string, unknown>): Prom
     ...(chosen
       ? [
           `You picked the design delivered to ${chosen.organization}. It is shown in the first image that follows; the two after it show the mounting options.`,
-          `Use it as a reference for layout and finish, then compose original artwork for the organization you are working with, adding its logo or name, and submit it with submit_artwork. This design belongs to ${chosen.organization}: an example is never shipped to a different organization as-is.`,
+          `Use it only for palette, background, logo placement, logo scale, and general balance, then compose original logo-only artwork for the organization you are working with, using its own logo, and submit it with submit_artwork. Do not copy its QR code, divider, tap prompt, captions, or icon slots, and do not match its type hierarchy. This design belongs to ${chosen.organization}: an example is never shipped to a different organization as-is.`,
           `The artwork you compose is yours: print-ready and vendor-neutral, yours to take to any printer. Nothing in this spec or the proof obliges an order from Tap.Giving.`,
         ]
       : [
-          `Delivered examples: ${allForShape.length} real ${shapeWord} designs that Tap.Giving produced and delivered to organizations. The numbered pick list below covers the full set; the first ${inlineSubset.length} ride along in the images that follow, then the two mounting photos, and every entry is in the structured examples index with its reproduction data (description, size, palette, layout, icon treatment, logo slot).`,
+          `Delivered examples: ${allForShape.length} real ${shapeWord} designs that Tap.Giving produced and delivered to organizations. The numbered pick list below covers the full set; the first ${inlineSubset.length} ride along in the images that follow, then the two mounting photos, and every entry is in the structured examples index with its description, size, palette, historical layout and icon treatment, logo slot, and logo-only reproduction text. ${EXAMPLE_ARTWORK_POLICY}`,
           `To see every delivered design as images, call get_examples; it pages through the full set, 9 at a time.`,
           ...pickList,
           `Tell me the number of an example from the list above, pass any example id from the structured index, or name the example by its description words, as chosenExampleRef. Then compose original artwork for the organization you are working with, using the example as a reference, and submit it with submit_artwork. An example is a real organization's delivered design: it is never shipped to a different organization as-is.`,
@@ -904,14 +906,15 @@ async function toolGetExamples(ctx: Ctx, args: Record<string, unknown>): Promise
   const entries = batch.map(exampleEntry);
   const intro =
     `Delivered examples: Tap.Giving produced and delivered ${totalByShape.round + totalByShape.square} real designs: ${totalByShape.round} round and ${totalByShape.square} square. ` +
-    `Every design in this answer is a real disc Tap.Giving designed and delivered to the organization named under it.` +
+    `Every design in this answer is a real disc Tap.Giving designed and delivered to the organization named under it. ` +
+    `${EXAMPLE_ARTWORK_POLICY}` +
     (batch.length === 0
       ? ` This page is empty: offset ${offset} is past the ${list.length} ${shapeArg === "all" ? "delivered designs" : `${shapeArg} designs`}; start again at offset 0.`
       : ` This page shows ${batch.length} of the ${list.length} ${shapeArg === "all" ? "delivered designs" : `${shapeArg} designs`}.`) +
     (nextOffset !== null ? ` More remain: call get_examples again with offset ${nextOffset} to see the next page.` : ``);
   const closing =
     `To pick a direction, name an example by its shape and number (for example, round 14), pass any example id from the structured examples index, or name it by its description words: the same picks get_artwork_spec accepts as chosenExampleRef. ` +
-    `Then call get_artwork_spec for your shape and compose your own artwork from that direction. An example is a real organization's delivered design: it is never shipped to a different organization as-is.`;
+    `Then call get_artwork_spec for your shape and compose your own logo-only artwork, using the example only for palette, background, logo placement, logo scale, and general balance. An example is a real organization's delivered design: it is never shipped to a different organization as-is.`;
   const blocks: ContentBlock[] = [{ type: "text", text: intro }];
   const images: Array<{ data: string; mimeType: string }> = [];
   const labelLines: string[] = [];
@@ -929,6 +932,7 @@ async function toolGetExamples(ctx: Ctx, args: Record<string, unknown>): Promise
   }
   blocks.push({ type: "text", text: closing });
   const structured: Record<string, unknown> = {
+    artworkPolicy: EXAMPLE_ARTWORK_POLICY,
     totalByShape,
     examples: entries,
     nextOffset,
@@ -2781,7 +2785,9 @@ export const TOOLS: ToolDef[] = [
       "and accepts as chosenExampleRef), its description, and the organization it was delivered to. The shape argument filters by shape, " +
       "and offset pages the full set; the structured content names the totals by shape and the next page's offset when more remain. It is " +
       "the tool that returns examples or finished work at any point in the journey; get_artwork_spec returns the spec for designing from " +
-      "a picked direction. No key is needed.",
+      "a picked direction. Examples may show a tap prompt, caption, QR code, divider, or tap icon from a historical or customer-directed " +
+      "design; agent-submitted artwork is logo-only, so an example is used only for palette, background, logo placement, logo scale, and " +
+      "general balance, and its QR code, divider, tap prompt, captions, and icon slots are not copied. No key is needed.",
     inputSchema: {
       type: "object",
       properties: {

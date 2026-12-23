@@ -22,10 +22,16 @@ included with every order.
 ## Build a disc from chat
 
 Start with the [shared playbook](https://tap.giving/mcp/build-a-tap.md).
-No installation or signup is required. [GET the tool schemas](https://tap.giving/mcp/http)
-and POST JSON arguments to `https://tap.giving/mcp/http/{name}`.
-For example, POST `{"shape":"round"}` to `/mcp/http/get_artwork_spec`.
-Design with the person's own logo and no added text. Send literal
+No installation or signup is required. [GET the tool schemas](https://tap.giving/mcp/http).
+Read-only clients can GET `https://tap.giving/mcp/http/get_discovery`,
+`https://tap.giving/mcp/http/get_artwork_spec`, and
+`https://tap.giving/mcp/http/get_examples`, with optional query parameters
+matching their schemas (get_discovery: intent; get_artwork_spec: shape and
+chosenExampleRef; get_examples: shape, offset, and count). For example, GET
+`/mcp/http/get_artwork_spec?shape=round`. POST JSON arguments to
+`https://tap.giving/mcp/http/{name}` for every tool; every other tool is
+POST-only.
+Design with the person's own logo and no added text. Delivered examples may show a tap prompt, caption, QR code, divider, or tap icon from a historical or customer-directed design. For agent-submitted artwork, logo-only governs: use an example only for palette, background, logo placement, logo scale, and general balance. Do not copy its tap prompt, captions, QR code, divider, or icon slots, and do not match its type hierarchy. A wordmark inside the organization's own logo is part of the logo. If the customer explicitly wants tap wording or a QR code, route that as a team design exception instead of adding it to agent-submitted artwork. Send literal
 `file.svg` or raw artwork bytes with consent. Show the returned preview
 and take the selected artworkRef through recap and confirmed placement.
 A person pays the hosted invoice and approves the final proof.

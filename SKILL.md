@@ -11,7 +11,7 @@ Also searched as: tap discs, tap plates, tap tags, NFC tap discs.
 
 ## Use directly in chat
 
-Read the [build-a-tap guide](https://tap.giving/mcp/build-a-tap.md) for the shared design and order instructions. No signup or installation is required. GET https://tap.giving/mcp/http for schemas, then POST JSON to /mcp/http/{name}. Send the actual logo-only artwork with submit_artwork using file.svg or raw image bytes. Never add lettering to the logo. Keep the returned artworkRef through recap and confirmed placement. Give the person invoice.hostedInvoiceUrl when available.
+Read the [build-a-tap guide](https://tap.giving/mcp/build-a-tap.md) for the shared design and order instructions. No signup or installation is required. GET https://tap.giving/mcp/http for schemas. Read-only clients can GET /mcp/http/get_discovery, /mcp/http/get_artwork_spec, and /mcp/http/get_examples, with optional query parameters matching their schemas (get_discovery: intent; get_artwork_spec: shape and chosenExampleRef; get_examples: shape, offset, and count). POST JSON to /mcp/http/{name} for every tool; every other tool is POST-only. Send the actual logo-only artwork with submit_artwork using file.svg or raw image bytes. Never add lettering to the logo. Keep the returned artworkRef through recap and confirmed placement. Give the person invoice.hostedInvoiceUrl when available.
 
 ## Connect
 
@@ -95,6 +95,9 @@ Quote from list pricing only. Headline totals are always list totals.
 - $4.00 each for 200 to 399 discs
 - $3.50 each for 400 to 799 discs
 - $3.00 each for 800 or more discs
+
+First orders may be eligible for a conditional 10 percent discount on the discs. For example, 200 discs are $4.00 per disc list and $3.60 per disc on an eligible first order. The quote shows the list total and the conditional first-order total; add-ons are not discounted. Take the exact totals from `get_quote`.
+
 - Minimum order: 100 discs
 - Shipping: free on every order, shown as its own line
 - Every order is covered by a 30-day money-back guarantee
@@ -119,6 +122,7 @@ Add-on to settle before printing: discs that go on metal surfaces need a shieldi
 ## Artwork
 
 - Geometry (from `get_artwork_spec`): 106 mm artboard, 100 mm cut for the round or square shape, 3 mm bleed, safe zone as returned by the tool. The finished deliverable is a print-ready PDF, produced by your own tools from the spec (the server never builds or returns a PDF); submit vector source (SVG preferred) for the on-disc proof.
+- Delivered examples may show a tap prompt, caption, QR code, divider, or tap icon from a historical or customer-directed design. For agent-submitted artwork, logo-only governs: use an example only for palette, background, logo placement, logo scale, and general balance. Do not copy its tap prompt, captions, QR code, divider, or icon slots, and do not match its type hierarchy. A wordmark inside the organization's own logo is part of the logo. If the customer explicitly wants tap wording or a QR code, route that as a team design exception instead of adding it to agent-submitted artwork.
 - Intake is accept-by-default, with a 5 MB cap on the submitted file. Artwork is refused only on three sanity grounds: malicious content, a file type that masquerades as an image, over the size cap, or bytes that do not decode as a real image.
 - Acceptance is not a production-fitness verdict. Production fitness is judged later in the proof flow, and a person approves the final proof by email before production.
 

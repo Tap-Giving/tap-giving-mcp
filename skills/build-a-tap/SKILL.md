@@ -9,12 +9,12 @@ A tap disc is a durable NFC disc a visitor taps with a phone to open the organiz
 
 ## Start in this chat
 
-No signup, key, install or browser is needed when you can POST. Ask for the shape, the organization's own logo and a background color. Offer two variations using that logo. Show the person the real design, ask what to change, and iterate. Get permission before uploading. If you cannot show a local preview, ask permission to send the file for a preview first. Never invent a logo or submit an example as their design.
+No signup, key, install or browser is needed. Read-only clients can GET discovery, the artwork spec, and examples; sending artwork or ordering needs POST. Ask for the shape, the organization's own logo and a background color. Offer two variations using that logo. Show the person the real design, ask what to change, and iterate. Get permission before uploading. If you cannot show a local preview, ask permission to send the file for a preview first. Never invent a logo or submit an example as their design.
 
 - Connected MCP clients call the named tools directly. For a text-only call, use the same JSON arguments below. The existing base64 option also works.
-- With ordinary HTTP, GET https://tap.giving/mcp/http for the live argument schemas. POST one JSON object to https://tap.giving/mcp/http/TOOL_NAME with Content-Type application/json. Read the fields directly. Start with get_discovery using `{}`, then get_artwork_spec using `{"shape":"round"}`. Use get_examples for references.
+- With ordinary HTTP, GET https://tap.giving/mcp/http for the live argument schemas. Read-only clients can GET https://tap.giving/mcp/http/get_discovery, https://tap.giving/mcp/http/get_artwork_spec, and https://tap.giving/mcp/http/get_examples, with optional query parameters matching their schemas (get_discovery: intent; get_artwork_spec: shape and chosenExampleRef; get_examples: shape, offset, and count). POST one JSON object to https://tap.giving/mcp/http/TOOL_NAME with Content-Type application/json for every tool; every other tool is POST-only. Read the fields directly. Start with get_discovery, then get_artwork_spec with shape round. Use get_examples for references.
 - A client already sending JSON-RPC can POST to https://tap.giving/mcp with `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_discovery","arguments":{}}}`. Read result.structuredContent and check result.isError.
-- HTTP failures return error.code, error.message and error.retryable. Correct invalid inputs. Wait before retrying a rate limit. Never send customer data or file contents in query parameters.
+- HTTP failures return error.code, error.message and error.retryable. Correct invalid inputs. Wait before retrying a rate limit. Query parameters are only for the three GET reads above; never send customer data, contact details, or file contents in query parameters.
 
 ## Send the design straight from chat
 
@@ -103,6 +103,8 @@ Price per disc by quantity:
 | 400 to 799 | $3.50 |
 | 800 or more | $3.00 |
 
+First orders may be eligible for a conditional 10 percent discount on the discs. For example, 200 discs are $4.00 per disc list and $3.60 per disc on an eligible first order. The quote shows the list total and the conditional first-order total; add-ons are not discounted. Take the exact totals from `get_quote`.
+
 - Minimum order is 100 discs. `get_quote` refuses smaller quantities and states the minimum.
 - Free shipping worldwide on every order.
 - No extra fees and no subscriptions.
@@ -120,6 +122,7 @@ Call `get_artwork_spec` with the chosen shape and treat its answer as the source
 - Pull the logo from the organization's website (published logo assets first, then its own social profiles), or take the file the person supplies.
 - Compose in sRGB.
 - Keep the destination separate from the artwork. Add no QR code or lettering. A wordmark within the organization's own logo is part of the logo.
+- Delivered examples may show a tap prompt, caption, QR code, divider, or tap icon from a historical or customer-directed design. For agent-submitted artwork, logo-only governs: use an example only for palette, background, logo placement, logo scale, and general balance. Do not copy its tap prompt, captions, QR code, divider, or icon slots, and do not match its type hierarchy. A wordmark inside the organization's own logo is part of the logo. If the customer explicitly wants tap wording or a QR code, route that as a team design exception instead of adding it to agent-submitted artwork.
 - If screws mounting is chosen, keep the two 6 mm hole spots on the left and right of the horizontal midline clear.
 - For a separate print-ready PDF, use your own tools (106 mm artboard with bleed, vector preserved, fonts outlined or embedded, one disc per page). This server never builds a PDF. For the proof preview, submit the vector source, SVG preferred.
 
@@ -128,7 +131,7 @@ Call `get_artwork_spec` with the chosen shape and treat its answer as the source
 1. Show the person real delivered designs with `get_examples` and let them pick a direction.
 2. Compose the artwork from the spec and the chosen example.
 3. Call `submit_artwork` as above. For existing base64 clients, send file.filename, file.mediaType and file.contentBase64 with top-level sha256 over the exact original bytes. Pass `shape`, `designUrl`, and `chosenExampleRef` when you have them. Keep the returned `artworkRef`: every later step uses it.
-4. Look at the on-disc preview it returns and compare it with the chosen example item by item (layout, palette, icon treatment, type hierarchy, safe zones, flat solid background). If it diverges, revise and submit again. Each submission mints a new `artworkRef`; use the one the person selected.
+4. Look at the on-disc preview it returns and compare it with the chosen example only for palette, background, logo placement, logo scale, general balance, safe zones, and flat solid background. Do not match its layout slots, icon treatment, or type hierarchy, and do not copy a tap prompt, captions, QR code, divider, or icon slots from it; logo-only governs. If it diverges on the allowed comparison points, revise and submit again. Each submission mints a new `artworkRef`; use the one the person selected.
 5. Formats this server cannot render here (for example PDF) are accepted but get no preview; submit SVG or PNG to see one.
 6. If the person orders, the final design proof is emailed with the invoice. A person approves that proof by email before anything is printed.
 
@@ -167,7 +170,7 @@ These stay with people. Say so plainly whenever it matters to the person.
 - Payment is human: a person pays the hosted invoice when it arrives, by card or ACH bank transfer. The server moves no money.
 - Production release is human: no tool releases an order to production.
 - Quantities run from 100 to 7000 per order through this server.
-- Never promise anything the tools and this skill do not state, such as delivery dates, discounts, or features. Quote the tool output instead.
+- Never promise anything the tools and this skill do not state, such as delivery dates or features, and never promise the conditional first-order discount beyond the eligibility wording above. Quote the tool output instead.
 
 ## Troubleshooting and fallback
 

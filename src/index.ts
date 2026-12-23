@@ -65,7 +65,7 @@ function selfDescription(): string {
     `Repository: ${REPO_URL}`,
     ``,
     `## Build directly in chat`,
-    `Read https://tap.giving/mcp/build-a-tap.md for the complete conversation and upload examples. No install or signup. Plain HTTP clients can GET https://tap.giving/mcp/http and POST JSON arguments to /mcp/http/{name}. Send the artwork as file.svg or upload the file bytes directly.`,
+    `Read https://tap.giving/mcp/build-a-tap.md for the complete conversation and upload examples. No install or signup. Plain HTTP clients can GET https://tap.giving/mcp/http for schemas, GET /mcp/http/get_discovery, /mcp/http/get_artwork_spec, and /mcp/http/get_examples with optional query parameters matching their schemas, and POST JSON arguments to /mcp/http/{name} for every tool; every other tool is POST-only. Send the artwork as file.svg or upload the file bytes directly.`,
     ``,
     `## Connect`,
     `Paste-ready client config:`,

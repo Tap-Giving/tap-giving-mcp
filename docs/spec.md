@@ -1,5 +1,50 @@
 # NFC Tap Builder by Tap.Giving: MCP v1 spec
 
+## Amendment (2026-12-23): GET reads, logo-only examples, first-order price line
+
+This amendment supersedes any earlier passage that states or implies
+plain-HTTP tool calls are POST-only for every tool, that an agent
+should match a delivered example's layout, icon treatment, or type
+hierarchy, or that the per-disc price floor is $3.50. Dated landing
+records below stay as history under this note.
+
+- Plain HTTP: GET https://tap.giving/mcp/http returns the registry
+  and schemas. Read-only clients can GET
+  https://tap.giving/mcp/http/get_discovery,
+  https://tap.giving/mcp/http/get_artwork_spec, and
+  https://tap.giving/mcp/http/get_examples, with optional query
+  parameters matching their schemas (get_discovery: intent;
+  get_artwork_spec: shape and chosenExampleRef; get_examples: shape,
+  offset, and count). Integer query parameters are coerced and
+  validated against the schema constraints; an invalid value or an
+  unknown query parameter returns 400 with a JSON error naming the
+  parameter. GET returns the same payload as POST for those three
+  tools, under the same rate limit. POST a JSON object of arguments
+  to https://tap.giving/mcp/http/{name} for every tool; every other
+  tool is POST-only and answers GET with 405.
+- Delivered examples may show a tap prompt, caption, QR code,
+  divider, or tap icon from a historical or customer-directed
+  design. For agent-submitted artwork, logo-only governs: use an
+  example only for palette, background, logo placement, logo scale,
+  and general balance. Do not copy its tap prompt, captions, QR
+  code, divider, or icon slots, and do not match its type
+  hierarchy. A wordmark inside the organization's own logo is part
+  of the logo. If the customer explicitly wants tap wording or a
+  QR code, route that as a team design exception instead of adding
+  it to agent-submitted artwork. The get_examples answer carries
+  this as a central artworkPolicy field, and every returned pick
+  repeats the do-not-copy list in its reproduction text. The
+  verify-against-example checklist compares only palette,
+  background, logo placement, logo scale, general balance, safe
+  zones, and flat solid background.
+- Prices beside the tiers: first orders may be eligible for a
+  conditional 10 percent discount on the discs. For example, 200
+  discs are $4.00 per disc list and $3.60 per disc on an eligible
+  first order. The quote shows the list total and the conditional
+  first-order total; add-ons are not discounted. The tier floor is
+  $3.00 per disc at 800 or more; the price range is $3.00 to $5.00
+  per disc depending on quantity.
+
 ## Landing note (2026-11-09): no keys anywhere, two-part flow, final-step invoice and proof chain
 
 Ryan's rulings of 2026-11-09 (via the CEO dispatch chain, from the
@@ -540,7 +585,8 @@ quoting the site. Architectural rule for v1:
   so it implements the SAME figures as a small versioned price contract
   whose stated sources are documentation/INVOICE-PLAYBOOK.md and the
   llms.txt tier lines, which publish identical figures ($5.00 / $4.00 /
-  $3.50, minimum 100, anti-metal $1, first-order discount 10 percent).
+  $3.50 / $3.00, minimum 100, anti-metal $1, first-order discount 10
+  percent).
   There is exactly one fact set: if the contract and the business source
   ever disagree, the business source is right and the contract is the
   bug, and the divergence detection below is the guard that says so.
@@ -659,9 +705,10 @@ Outputs:
   computed by worker/tap-order/src/pricing.ts quoteFor", so an agent can
   cite where the number came from.
 
-Current standing values (from shared/business-rules.ts, read 2026-11-06):
-100 to 199 discs at $5.00 each; 200 to 399 at $4.00; 400 and up at $3.50;
-minimum order 100; anti-metal shielding $1.00 per shielded disc;
+Current standing values (from shared/business-rules.ts; tiers as
+amended 2026-12-23): 100 to 199 discs at $5.00 each; 200 to 399 at
+$4.00; 400 to 799 at $3.50; 800 or more at $3.00; minimum order 100;
+anti-metal shielding $1.00 per shielded disc;
 first-order discount 10 percent, displayed window 7 days and never a
 price gate (firstOrderDiscountDays is a label, not an expiry); Redirect
 Dashboard free; shipping free.
@@ -1940,8 +1987,8 @@ SSH or otherwise reach the box; write KV namespaces it does not own.
 The price fact-set rule under this boundary (section 2.2 reworked):
 prices come from a small versioned price contract the MCP implements
 against documentation/INVOICE-PLAYBOOK.md and the llms.txt tiers, both
-of which state the tiers identically ($5.00 / $4.00 / $3.50, minimum
-100, anti-metal $1, discount 10 percent). Divergence is prevented by
+of which state the tiers identically ($5.00 / $4.00 / $3.50 / $3.00,
+minimum 100, anti-metal $1, discount 10 percent). Divergence is prevented by
 the acceptance guard, not by hope: the acceptance run (section 9)
 quotes the same carts through the MCP and through the website invoice
 door and requires identical totals, and the agent-ready gate extension

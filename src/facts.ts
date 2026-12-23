@@ -209,7 +209,7 @@ export const ARTWORK_GUIDELINES: string[] = [
   "If you choose screws, keep the two 6 mm hole areas clear: the holes are drilled on the left and right midline, so frames and borders should not cross those spots.",
   "The design phase ends in a print-ready PDF your own agent produces from this spec (106 mm artboard with bleed, vector preserved, fonts outlined or embedded, one disc per page); this server never builds or returns a PDF. submit_artwork takes the vector source (SVG preferred) for the on-disc proof, and intake accepts any real image up to 5 MB (5,242,880 bytes decoded); production fitness is judged later in the normal proof flow.",
   "Use a flat solid colour background.",
-  "Logo-only artwork. Preserve the organization's own wordmark. Never add lettering, a QR code or labels.",
+  "Logo-only artwork. Preserve the organization's own wordmark. Never add lettering, a QR code, a divider, a tap prompt, captions, labels, or tap icon slots. Delivered examples may show those elements from a historical or customer-directed design; do not copy them.",
   "A logo in a lockup should be at least 18 mm at final size (the smallest size with a shipped precedent).",
   "Production fitness is judged later in the normal proof flow; intake accepts any real image that passes the sanity checks.",
 ];
@@ -348,20 +348,40 @@ export function dashboardSignInLine(slug: string): string {
 // tap goes.
 export const DESTINATION_BEFORE_ARRIVAL_LINE =
   "To change where a tap goes before your discs arrive, email hello@tap.giving from the order email and the team sets the starting destination for you.";
+// The delivered-example artwork policy: examples are historical or
+// customer-directed delivered designs, while agent-submitted artwork
+// is logo-only. This one string is the central policy field on
+// get_examples and get_artwork_spec; each example entry repeats the
+// operative do-not-copy list in its reproduction text.
+export const EXAMPLE_ARTWORK_POLICY =
+  "Logo only. Delivered examples may show a tap prompt, caption, QR code, divider, or tap icon from a historical " +
+  "or customer-directed design. For agent-submitted artwork, logo-only governs: use an example only for palette, " +
+  "background, logo placement, logo scale, and general balance. Do not copy its QR code, divider, tap prompt, " +
+  "captions, or icon slots, and do not match its type hierarchy. A wordmark inside the organization's own logo " +
+  "is part of the logo. If the customer explicitly wants tap wording or a QR code, route that as a team design " +
+  "exception instead of adding it to agent-submitted artwork.";
+
 // P-13: the verify-against-example instruction (an instruction to
 // the calling agent, carried by get_artwork_spec and submit_artwork,
-// in text and as a structured field).
+// in text and as a structured field). The comparison points are the
+// logo-only-safe ones only: palette, background, logo placement and
+// scale, general balance, safe zones, flat solid background. Layout
+// slots, icon treatment, and type hierarchy never override logo-only.
 export const VERIFY_AGAINST_EXAMPLE = {
   instruction:
-    "Before you consider the design done, compare the rendered art against the example direction you chose, " +
-    "item by item, and revise the artwork and submit again if it diverges on any item.",
-  checklist: ["layout", "palette", "icon treatment", "type hierarchy within the logo itself (the logo's own type only, never added text)", "safe zones", "flat solid background"],
+    "Before you consider the design done, compare the rendered art against the example direction you chose " +
+    "only for palette, background, logo placement, logo scale, general balance, safe zones, and flat solid " +
+    "background. Do not copy its QR code, divider, tap prompt, captions, or icon slots, and do not match its " +
+    "layout slots, icon treatment, or type hierarchy; logo-only governs. Revise the artwork and submit again " +
+    "if it diverges on any allowed comparison point.",
+  checklist: ["palette", "background", "logo placement", "logo scale", "general balance", "safe zones", "flat solid background"],
 };
 export const VERIFY_AGAINST_EXAMPLE_TEXT =
   "Verify against your example before you call the design done: compare the rendered art with the direction " +
-  "you chose, item by item (layout, palette, icon treatment, type hierarchy within the logo itself, safe zones, " +
-  "flat solid background). Type hierarchy means the logo's own type only: disc art is logo-only, so never add " +
-  "text to the disc. If it diverges on any item, revise the artwork and submit again.";
+  "you chose only for palette, background, logo placement, logo scale, general balance, safe zones, and " +
+  "flat solid background. Do not copy its QR code, divider, tap prompt, captions, or icon slots, and do not " +
+  "match its layout slots, icon treatment, or type hierarchy: disc art is logo-only, so never add text to " +
+  "the disc. If it diverges on any allowed comparison point, revise the artwork and submit again.";
 
 // The 7-day renewing window in plain words (item 6): the window runs
 // from the quote, and a fresh quote renews it. The recap's priceHold

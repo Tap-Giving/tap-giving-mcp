@@ -78,20 +78,65 @@ async function argumentsFor(request: Request, name: string): Promise<Record<stri
   return { file: { filename: `disc.${ext}`, mediaType, bytes }, shape };
 }
 
+// The three read-only tools a GET-only client may call over plain
+// HTTP. Their optional inputs mirror the tool schemas as query
+// parameters; every other tool stays POST-only. POST keeps working
+// for these three exactly as before, with the same payload.
+const GET_READ_TOOLS = new Set(["get_discovery", "get_artwork_spec", "get_examples"]);
+
+function queryArguments(request: Request, name: string): Record<string, unknown> {
+  const params = new URL(request.url).searchParams;
+  const allowed: Record<string, string[]> = {
+    get_discovery: ["intent"],
+    get_artwork_spec: ["shape", "chosenExampleRef"],
+    get_examples: ["shape", "offset", "count"],
+  };
+  const fields = allowed[name] ?? [];
+  const args: Record<string, unknown> = {};
+  for (const key of new Set(params.keys())) {
+    if (!fields.includes(key)) {
+      throw invalidInput(
+        `Unknown query parameter "${key}" for ${name}. Allowed query parameters: ${fields.join(", ") || "none"}.`,
+      );
+    }
+    const values = params.getAll(key);
+    if (values.length > 1) throw invalidInput(`Query parameter "${key}" must appear at most once.`);
+    const value = values[0];
+    if (key === "offset" || key === "count") {
+      if (!/^-?\d+$/.test(value)) throw invalidInput(`Query parameter "${key}" must be a whole number.`);
+      const n = Number(value);
+      if (!Number.isSafeInteger(n)) throw invalidInput(`Query parameter "${key}" must be a whole number.`);
+      if (key === "offset" && n < 0) throw invalidInput(`Query parameter "offset" must be 0 or greater.`);
+      if (key === "count" && (n < 1 || n > 9)) throw invalidInput(`Query parameter "count" must be between 1 and 9.`);
+      args[key] = n;
+    } else if (key === "shape") {
+      const shapes = name === "get_examples" ? ["round", "square", "all"] : ["round", "square"];
+      if (!shapes.includes(value)) {
+        throw invalidInput(`Query parameter "shape" must be ${shapes.map((x) => `"${x}"`).join(", ")}.`);
+      }
+      args[key] = value;
+    } else {
+      args[key] = value;
+    }
+  }
+  return args;
+}
+
 export async function handleHttp(env: Env, request: Request, name: string,
   rateLimit: (env: Env, request: Request, name: string) => Promise<boolean>): Promise<Response> {
   if (!name && request.method === "GET") {
     return json({
       guide: "https://tap.giving/mcp/build-a-tap.md",
-      usage: "POST a JSON object of arguments to https://tap.giving/mcp/http/{name}. For submit_artwork you can also POST raw artwork bytes with the matching Content-Type and ?shape=round or ?shape=square.",
+      usage: "GET https://tap.giving/mcp/http/get_discovery, https://tap.giving/mcp/http/get_artwork_spec, or https://tap.giving/mcp/http/get_examples for those read-only tools, with optional query parameters matching their schemas (get_discovery: intent; get_artwork_spec: shape, chosenExampleRef; get_examples: shape, offset, count). POST a JSON object of arguments to https://tap.giving/mcp/http/{name} for every tool; every other tool is POST-only. For submit_artwork you can also POST raw artwork bytes with the matching Content-Type and ?shape=round or ?shape=square.",
       tools: TOOLS.map(({ name, inputSchema }) => ({ name, inputSchema })),
     });
   }
   try {
     if (!TOOLS.some(tool => tool.name === name)) throw new ToolError("not_found", "Unknown tool. GET /mcp/http for the registry.");
-    if (request.method !== "POST") return json({ error: invalidInput("POST required.").structured() }, 405);
+    const isGetRead = request.method === "GET" && GET_READ_TOOLS.has(name);
+    if (request.method !== "POST" && !isGetRead) return json({ error: invalidInput("POST required.").structured() }, 405);
     if (!(await rateLimit(env, request, name))) throw new ToolError("rate_limited", "Wait and retry.");
-    const args = await argumentsFor(request, name);
+    const args = isGetRead ? queryArguments(request, name) : await argumentsFor(request, name);
     const result = await runTool(env, request, name, args);
     return json(publicResult(name, result.structured));
   } catch (e) {
