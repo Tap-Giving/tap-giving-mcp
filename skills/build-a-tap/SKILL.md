@@ -77,7 +77,7 @@ Part 2 (order) collects, in this order, matching `get_order_questions`:
 3. Shipping address and a phone number for delivery.
 4. Quantity, and how many discs will sit on metal surfaces.
 5. Shape.
-6. Mounting: adhesive backing, or pre-drilled screw holes plus adhesive.
+6. Mounting: 3M adhesive backing on every disc; optional free pre-drilled screw holes are added to the adhesive-backed disc.
 7. The link destination, as a confirmation of what was set during design.
 8. Contact name and contact phone, which ride `create_order`.
 
@@ -92,7 +92,7 @@ Sizes, all at the same per-disc price:
 - 4 inch (100 mm), 3 inch, or 2 inch, round or square.
 - Standard rectangle, 3.4 by 2.1 inches.
 
-Only the 4 inch (100 mm) round and 4 inch (100 mm) square are orderable through this server's tools (`size` of `100mm-round` or `100mm-square`). Any other size is arranged by hand with the Tap.Giving team at hello@tap.giving; `create_order` answers `manual_exception` for it.
+Only the 4 inch (100 mm) round and 4 inch (100 mm) square are orderable through the MCP tools (size 100mm-round or 100mm-square); any other size is arranged by hand at hello@tap.giving, and create_order answers manual_exception for it.
 
 Price per disc by quantity:
 
@@ -159,7 +159,7 @@ Use real answers with consent. Replace all placeholders. Keep the selected artwo
 }
 ```
 
-Size is 100mm-round or 100mm-square. Mounting is adhesive or screws. Show the recap including the design, destination, shipping and exact total. If anything changes get a new recap. Ask explicitly before placing the order. For create_order add organizationName, recapRef and a fresh idempotencyKey to that same object. Save it before sending. On a timeout reuse the exact request and key. Share orderRef and keep statusRef private. Return invoice.hostedInvoiceUrl to the person to pay. If invoice is missing or held, report the returned state and use get_order_status with `{"statusRef":"STATUS_REF"}`. Never create a second order to obtain a link. Only say email was sent when customerEmail.sent confirms it.
+Size is 100mm-round or 100mm-square. Mounting is `adhesive` or `screws`; `screws` adds pre-drilled holes to the adhesive-backed disc, so the adhesive stays on. Show the recap including the design, destination, shipping and exact total. If anything changes get a new recap. Ask explicitly before placing the order. For create_order add organizationName, recapRef and a fresh idempotencyKey to that same object. Save it before sending. On a timeout reuse the exact request and key. Share orderRef and keep statusRef private. Return invoice.hostedInvoiceUrl to the person to pay. If invoice is missing or held, report the returned state and use get_order_status with `{"statusRef":"STATUS_REF"}`. Never create a second order to obtain a link. Only say email was sent when customerEmail.sent confirms it.
 
 ## Human gates and limits
 

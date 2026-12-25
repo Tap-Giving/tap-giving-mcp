@@ -140,8 +140,7 @@ export const PRODUCT = {
   guarantee: "Covered by our 30-day money-back guarantee.",
   worksWith: "Works with any platform.",
   stands: [
-    { name: "Table stand, small", size: "70 x 100 mm" },
-    { name: "Table stand, large", size: "120 x 140 mm" },
+    { name: "Table stand", size: "70 x 100 mm" },
   ],
   badges: [
     { name: "Lanyard badge", size: "90 x 130 mm" },

@@ -722,7 +722,7 @@ async function toolGetProduct(_ctx: Ctx, args: Record<string, unknown>): Promise
       p.worksWith,
     ].join("\n"),
     stands: [
-      `Table stands carry the same tap disc on a standing card for counters and tables. Two sizes: the small stand is 70 x 100 mm (about 2.8 by 3.9 inches) and the large stand is 120 x 140 mm (about 4.7 by 5.5 inches).`,
+      `Table stands carry the same tap disc on a standing card for counters and tables. One size: 70 x 100 mm (about 2.8 by 3.9 inches). No 120 x 140 mm stand is sold.`,
       (full.stands as { ordering: string }).ordering,
     ].join("\n"),
     badges: [
